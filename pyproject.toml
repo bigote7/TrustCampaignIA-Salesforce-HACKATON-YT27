@@ -1,0 +1,24 @@
+[project]
+name = "trustcampaign"
+version = "0.1.0"
+description = "TrustCampaign AI — automatisation marketing intelligente et sécurité IA"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["bcrypt>=4.0", "fastapi>=0.115", "PyJWT>=2.9", "python-multipart>=0.0.9", "uvicorn>=0.32"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0", "httpx>=0.27"]
+
+[project.scripts]
+trustcampaign = "trustcampaign.interfaces.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

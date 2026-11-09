@@ -1,0 +1,33 @@
+-- Mesures TrustCampaign AI
+-- Importer dim_campaign et fact_engagement (ou le CSV campaign_performance.csv).
+-- Relier fact_engagement[campaign_id] à dim_campaign[campaign_id].
+
+Open Rate =
+DIVIDE ( SUM ( fact_engagement[opens] ), SUM ( fact_engagement[delivered] ) )
+
+Click Through Rate =
+DIVIDE ( SUM ( fact_engagement[clicks] ), SUM ( fact_engagement[delivered] ) )
+
+Conversion Rate =
+DIVIDE ( SUM ( fact_engagement[conversions] ), SUM ( fact_engagement[clicks] ) )
+
+Unsubscribe Rate =
+DIVIDE ( SUM ( fact_engagement[unsubscribes] ), SUM ( fact_engagement[delivered] ) )
+
+Revenue per Send =
+DIVIDE ( SUM ( fact_engagement[revenue_eur] ), SUM ( fact_engagement[sends] ) )
+
+Total Revenue =
+SUM ( fact_engagement[revenue_eur] )
+
+Average Risk Score =
+AVERAGE ( dim_campaign[risk_score] )
+
+Approved Campaigns =
+CALCULATE ( COUNTROWS ( dim_campaign ), dim_campaign[status] = "approved" )
+
+Campaigns To Review =
+CALCULATE ( COUNTROWS ( dim_campaign ), dim_campaign[status] = "needs_review" )
+
+Blocked Campaigns =
+CALCULATE ( COUNTROWS ( dim_campaign ), dim_campaign[status] = "blocked" )

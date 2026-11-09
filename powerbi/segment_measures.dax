@@ -1,0 +1,17 @@
+-- Mesures pour exports/customers_segmented.csv
+-- Une ligne = un client. response vaut 1 s'il a accepté la dernière campagne.
+
+Response Rate =
+DIVIDE ( SUM ( customers_segmented[response] ), COUNTROWS ( customers_segmented ) )
+
+Customers =
+COUNTROWS ( customers_segmented )
+
+Average Spend =
+AVERAGE ( customers_segmented[spend] )
+
+Average Recency =
+AVERAGE ( customers_segmented[recency] )
+
+Average Income =
+AVERAGE ( customers_segmented[income] )

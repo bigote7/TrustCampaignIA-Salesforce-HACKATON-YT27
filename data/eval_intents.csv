@@ -1,0 +1,141 @@
+text,intent,split
+Inviter à découvrir le produit lors d'une démo.,acquisition,train
+Proposer un essai de quatorze jours aux équipes marketing.,acquisition,train
+Ouvrir les inscriptions du prochain webinar.,acquisition,train
+Présenter le nouveau parcours d'inscription.,acquisition,train
+Envoyer une offre de bienvenue aux leads entrants.,acquisition,train
+Préparer le premier échange commercial avec un prospect.,acquisition,train
+Accueillir chaque lead avec un message d'accueil.,acquisition,train
+Décrire l'offre de bienvenue réservée aux prospects.,acquisition,train
+Organiser un échange de bienvenue pour les leads.,acquisition,train
+Relancer un prospect après son message d'accueil.,acquisition,train
+Présenter l'accueil des leads cette semaine.,acquisition,train
+Proposer un échange aux prospects qui ont demandé une bienvenue.,acquisition,train
+Découvrir la plateforme pendant une démo courte.,acquisition,test
+Lancer un essai gratuit pour les équipes commerciales.,acquisition,test
+Clôturer les inscriptions du webinar de mardi.,acquisition,test
+Annoncer un nouveau point d'entrée commercial.,acquisition,test
+Confirmer la bienvenue envoyée aux leads d'hier.,acquisition,test
+Planifier un échange avec le prospect principal.,acquisition,test
+Rédiger l'accueil des leads reçus aujourd'hui.,acquisition,test
+Relancer l'offre de bienvenue auprès du prospect.,acquisition,test
+Envoyer un guide pratique aux utilisateurs.,nurture,train
+Partager un conseil d'utilisation chaque semaine.,nurture,train
+Proposer un contenu pédagogique sur le tableau de bord.,nurture,train
+Donner une astuce pour lire les indicateurs.,nurture,train
+Publier un tutoriel pour apprendre les rapports.,nurture,train
+Ouvrir une formation sur le mode d'emploi.,nurture,train
+Rédiger une explication du mode d'emploi.,nurture,train
+Inviter à une formation pour apprendre les filtres.,nurture,train
+Diffuser le tutoriel d'explication des courbes.,nurture,train
+Proposer une formation courte aux utilisateurs.,nurture,train
+Écrire le mode d'emploi du rapport mensuel.,nurture,train
+Aider à apprendre grâce au tutoriel vidéo.,nurture,train
+Relire le guide avant la réunion.,nurture,test
+Ajouter un conseil dans la newsletter interne.,nurture,test
+Tourner une vidéo pédagogique de trois minutes.,nurture,test
+Publier une astuce sur les segments.,nurture,test
+Envoyer le tutoriel aux personnes en formation.,nurture,test
+Résumer le mode d'emploi en une explication.,nurture,test
+Proposer d'apprendre avec la formation du jeudi.,nurture,test
+Mettre le tutoriel à jour après l'explication.,nurture,test
+Dire merci aux clients pour leur fidélité.,retention,train
+Inviter à rester pour une nouvelle saison.,retention,train
+Partager un témoignage dans la communauté.,retention,train
+Remercier la communauté pour sa fidélité.,retention,train
+Célébrer l'anniversaire des membres actifs.,retention,train
+Décrire l'habitude des membres qui continuent.,retention,train
+Souhaiter un bon anniversaire aux membres.,retention,train
+Expliquer l'habitude des membres qui continuent avec nous.,retention,train
+Préparer l'anniversaire des membres historiques.,retention,train
+Encourager à continuer cette habitude utile.,retention,train
+Noter l'habitude des membres les plus anciens.,retention,train
+Envoyer une attention d'anniversaire aux membres.,retention,train
+Un grand merci pour votre fidélité.,retention,test
+Proposer de rester dans la communauté.,retention,test
+Lire un témoignage lors de l'événement.,retention,test
+Remercier chaque personne fidèle du programme.,retention,test
+Fêter l'anniversaire d'un membre historique.,retention,test
+Rappeler l'habitude de ceux qui continuent.,retention,test
+Offrir une attention aux membres pour leur anniversaire.,retention,test
+Décrire pourquoi les membres continuent cette habitude.,retention,test
+Présenter l'offre premium aux comptes établis.,upsell,train
+Proposer un upgrade vers la formule haute.,upsell,train
+Réserver une option exclusive aux grands comptes.,upsell,train
+Montrer la version supérieure et son option.,upsell,train
+Proposer le palier de la formule payante.,upsell,train
+Décrire la version avancée et son complément.,upsell,train
+Inviter à passer au palier payant.,upsell,train
+Ajouter un complément à la formule payante.,upsell,train
+Comparer le palier actuel et la version avancée.,upsell,train
+Ouvrir le complément réservé à la formule payante.,upsell,train
+Expliquer le palier suivant de la version avancée.,upsell,train
+Activer le complément du palier haut.,upsell,train
+Détailler les bénéfices premium du contrat.,upsell,test
+Suggérer un upgrade au bon moment.,upsell,test
+Ajouter une option au panier actuel.,upsell,test
+Mettre en avant la formule supérieure.,upsell,test
+Présenter le palier de la version avancée.,upsell,test
+Chiffrer le complément de la formule payante.,upsell,test
+Proposer le palier payant aux équipes prêtes.,upsell,test
+Décrire la version avancée sans changer le contrat.,upsell,test
+Écrire aux inactifs qui nous manquent.,winback,train
+Lancer une réactivation après longtemps.,winback,train
+Inviter à revenir vers la marque.,winback,train
+Préparer le retour des personnes inactives.,winback,train
+Réveiller les clients dormants et silencieux.,winback,train
+Retrouver les disparus du trimestre.,winback,train
+Écrire aux dormants silencieux du fichier.,winback,train
+Préparer le réveil des disparus.,winback,train
+Cibler les clients silencieux depuis un trimestre.,winback,train
+Lister les dormants pour un réveil ce mois.,winback,train
+Parler aux disparus restés silencieux.,winback,train
+Organiser le réveil du trimestre pour les dormants.,winback,train
+Vous nous manquez depuis longtemps.,winback,test
+Campagne de réactivation des inactifs.,winback,test
+Proposer de revenir cette semaine.,winback,test
+Travailler le retour des inactifs.,winback,test
+Cibler les dormants silencieux du trimestre.,winback,test
+Annoncer le réveil des disparus.,winback,test
+Écrire aux clients silencieux et dormants.,winback,test
+Retrouver les disparus de ce trimestre.,winback,test
+Préparer l'accueil d'un prospect qui a laissé un lead.,acquisition,holdout
+Relancer la bienvenue après un premier échange manqué.,acquisition,holdout
+Décrire l'accueil réservé à chaque lead reçu.,acquisition,holdout
+Proposer un échange de bienvenue au prospect hésitant.,acquisition,holdout
+Noter les leads encore sans message d'accueil.,acquisition,holdout
+Écrire la bienvenue qui ouvre l'échange avec le prospect.,acquisition,holdout
+Classer les prospects selon leur demande d'accueil.,acquisition,holdout
+Reprendre le lead qui n'a pas répondu à la bienvenue.,acquisition,holdout
+Inviter à apprendre avec un tutoriel plutôt qu'une longue formation.,nurture,holdout
+Découper le mode d'emploi en une explication courte.,nurture,holdout
+Revoir la formation avant d'envoyer le tutoriel.,nurture,holdout
+Ajouter une explication au tutoriel de la semaine.,nurture,holdout
+Proposer d'apprendre le rapport via le mode d'emploi.,nurture,holdout
+Filmer une formation qui reprend le tutoriel.,nurture,holdout
+Laisser une explication sous le mode d'emploi.,nurture,holdout
+Ouvrir le tutoriel à ceux qui veulent apprendre seuls.,nurture,holdout
+Fêter autrement l'anniversaire d'un membre discret.,retention,holdout
+Décrire l'habitude des membres qui continuent encore.,retention,holdout
+Envoyer un mot d'anniversaire aux membres de la première heure.,retention,holdout
+Demander aux membres de continuer leur habitude de lecture.,retention,holdout
+Préparer une attention pour l'anniversaire du membre le plus ancien.,retention,holdout
+Rappeler aux membres l'habitude qui les fait continuer.,retention,holdout
+Noter qui continue et qui fête son anniversaire ce mois.,retention,holdout
+Lister les membres dont l'habitude reste la même.,retention,holdout
+Chiffrer le palier suivant de la formule payante.,upsell,holdout
+Comparer deux paliers de la version avancée.,upsell,holdout
+Ajouter le complément manquant à la formule payante.,upsell,holdout
+Expliquer ce que change le palier payant.,upsell,holdout
+Ouvrir la version avancée aux équipes qui veulent un complément.,upsell,holdout
+Décrire le complément inclus dans le palier haut.,upsell,holdout
+Proposer la formule payante sans imposer la version avancée.,upsell,holdout
+Montrer le palier où le complément devient utile.,upsell,holdout
+Retrouver un dormant silencieux après un trimestre.,winback,holdout
+Écrire aux disparus avant le réveil de la base.,winback,holdout
+Préparer le réveil des dormants les plus silencieux.,winback,holdout
+Cibler un disparu qui n'a plus donné signe ce trimestre.,winback,holdout
+Lister les silencieux à inclure dans le réveil.,winback,holdout
+Parler au dormant avant qu'il ne devienne un disparu.,winback,holdout
+Annoncer le trimestre du réveil aux clients silencieux.,winback,holdout
+Réunir les disparus et les dormants dans un même réveil.,winback,holdout
