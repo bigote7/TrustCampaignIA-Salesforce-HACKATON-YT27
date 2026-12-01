@@ -43,15 +43,11 @@ class WebCockpitTests(unittest.TestCase):
             _WEB / "js" / "auth.js",
             _WEB / "js" / "router.js",
             _WEB / "js" / "ui.js",
+            _WEB / "js" / "trace.js",
             _WEB / "js" / "charts.js",
             _WEB / "js" / "views" / "dashboard.js",
-            _WEB / "js" / "views" / "scan.js",
-            _WEB / "js" / "views" / "campaigns.js",
-            _WEB / "js" / "views" / "campaign_new.js",
-            _WEB / "js" / "views" / "targeting.js",
+            _WEB / "js" / "views" / "flow.js",
             _WEB / "js" / "views" / "history.js",
-            _WEB / "js" / "views" / "contacts.js",
-            _WEB / "js" / "views" / "imports.js",
         ]
         for path in expected:
             self.assertTrue(path.is_file(), path)
@@ -73,24 +69,143 @@ class WebCockpitTests(unittest.TestCase):
 
     def test_hash_routes_are_wired(self) -> None:
         router = (_WEB / "js" / "router.js").read_text(encoding="utf-8")
-        for route in (
-            "/dashboard",
-            "/scan",
-            "/campaigns",
-            "/campaigns/new",
-            "/targeting",
-            "/history",
-            "/contacts",
-            "/imports",
-            "/login",
-        ):
-            self.assertIn(route, router)
+        html = (_WEB / "index.html").read_text(encoding="utf-8")
+        self.assertIn("/dashboard", router)
+        self.assertIn("/campagne", router)
+        self.assertIn("/history", router)
+        self.assertIn("/login", router)
+        self.assertIn('data-route="/dashboard"', html)
+        self.assertIn('data-route="/campagne"', html)
+        self.assertIn('data-route="/history"', html)
+        self.assertNotIn('data-route="/scan"', html)
+        self.assertNotIn('data-route="/targeting"', html)
+        self.assertNotIn('data-route="/imports"', html)
 
     def test_static_modules_are_javascript(self) -> None:
         response = self.client.get("/js/app.js")
         self.assertEqual(response.status_code, 200)
         self.assertIn("javascript", response.headers.get("content-type", ""))
         self.assertIn("startRouter", response.text)
+        flow = self.client.get("/js/views/flow.js")
+        self.assertEqual(flow.status_code, 200)
+        self.assertIn("pickStep", flow.text)
+
+    def test_targeting_hint_uses_api_threshold(self) -> None:
+        html = (_WEB / "index.html").read_text(encoding="utf-8")
+        js = (_WEB / "js" / "views" / "flow.js").read_text(encoding="utf-8")
+        self.assertNotIn("0,60", html)
+        self.assertNotIn("0.60", html)
+        self.assertIn("targeting-threshold", js)
+        self.assertIn("paintThreshold", js)
+        self.assertIn("threshold", js)
+        self.assertNotIn("innerHTML", js)
+
+    def test_history_and_dashboard_show_prepared_not_sent(self) -> None:
+        html = (_WEB / "index.html").read_text(encoding="utf-8")
+        history = (_WEB / "js" / "views" / "history.js").read_text(encoding="utf-8")
+        dashboard = (_WEB / "js" / "views" / "dashboard.js").read_text(encoding="utf-8")
+        self.assertIn("Préparés (non envoyés)", history)
+        self.assertIn("Préparés (non envoyés)", dashboard)
+        self.assertNotIn("Envois", history)
+        self.assertIn("zeroDash(row.delivered)", history)
+        self.assertIn("zeroDash(row.opens)", history)
+        self.assertIn("zeroDash(row.clicks)", history)
+        self.assertIn("formatZeroDash(data.delivered)", dashboard)
+        self.assertIn("formatZeroDash(data.opens)", dashboard)
+        self.assertIn("formatZeroDash(data.clicks)", dashboard)
+        self.assertNotIn("0 %", history)
+        self.assertNotIn("0 %", dashboard)
+        self.assertIn("zéro préparé", html.casefold())
+
+    def test_onboarding_register_welcome_and_model_badge(self) -> None:
+        html = (_WEB / "index.html").read_text(encoding="utf-8")
+        auth = (_WEB / "js" / "auth.js").read_text(encoding="utf-8")
+        dashboard = (_WEB / "js" / "views" / "dashboard.js").read_text(encoding="utf-8")
+        flow = (_WEB / "js" / "views" / "flow.js").read_text(encoding="utf-8")
+        self.assertIn("Créer mon espace", html)
+        self.assertIn("register-form", html)
+        self.assertIn("/auth/register", auth)
+        self.assertIn("/auth/login", auth)
+        self.assertIn("Charger l'exemple", dashboard)
+        self.assertIn("Lancer une campagne", dashboard)
+        self.assertIn("Lancer la démo", dashboard)
+        self.assertIn("/demo/load", dashboard)
+        demo = (_WEB / "js" / "demo.js").read_text(encoding="utf-8")
+        self.assertIn("startJuryDemo", demo)
+        self.assertIn("Rien n'est envoyé sans validation humaine.", demo)
+        self.assertIn("contacts_count", dashboard)
+        self.assertIn("targeting-badge", flow)
+        self.assertIn("paintBadge", flow)
+        self.assertIn("badge_label", flow)
+
+    def test_pipeline_trace_is_wired_and_uses_text_content(self) -> None:
+        html = (_WEB / "index.html").read_text(encoding="utf-8")
+        css = (_WEB / "css" / "components.css").read_text(encoding="utf-8")
+        trace = (_WEB / "js" / "trace.js").read_text(encoding="utf-8")
+        flow = (_WEB / "js" / "views" / "flow.js").read_text(encoding="utf-8")
+        self.assertIn("flow-trace", flow)
+        self.assertIn("view-flow", html)
+        self.assertIn("pipeline-trace", css)
+        self.assertIn("pipeline-headline", css)
+        self.assertIn("paintTrace", trace)
+        self.assertIn("textContent", trace)
+        self.assertNotIn("innerHTML", trace)
+        self.assertIn("ArrowDown", trace)
+        self.assertIn("paintTrace", flow)
+        self.assertIn("jean.dupont@example.com", flow)
+        self.assertIn("Utiliser la version corrigée", trace)
+        self.assertIn("pipeline-fix", css)
+        self.assertIn("onApplyFix", flow)
+        self.assertIn("applyFix", flow)
+        self.assertIn('textContent = "Vérifier"', flow)
+        self.assertIn('textContent = "Approuver"', flow)
+        self.assertIn('setAttribute("role", "progressbar")', trace)
+        self.assertIn("Modifier le brief", flow)
+        self.assertIn("#/history", flow)
+        self.assertNotIn("btn-wizard-next", html)
+
+    def test_menu_has_three_classified_steps(self) -> None:
+        html = (_WEB / "index.html").read_text(encoding="utf-8")
+        flow = (_WEB / "js" / "views" / "flow.js").read_text(encoding="utf-8")
+        self.assertIn('["Contacts", "Cibler", "Valider"]', flow)
+        self.assertIn('textContent = "Cibler"', flow)
+        self.assertIn('textContent = "Vérifier"', flow)
+        self.assertIn("Tableau de bord", html)
+        self.assertIn("Campagne", html)
+        self.assertIn("Historique", html)
+        self.assertNotIn("Contrôler un texte", html)
+        self.assertNotIn("Rédiger une campagne", html)
+
+    def test_screen_copy_avoids_api_jargon(self) -> None:
+        html = (_WEB / "index.html").read_text(encoding="utf-8")
+        dashboard = (_WEB / "js" / "views" / "dashboard.js").read_text(encoding="utf-8")
+        history = (_WEB / "js" / "views" / "history.js").read_text(encoding="utf-8")
+        auth = (_WEB / "js" / "auth.js").read_text(encoding="utf-8")
+        self.assertNotIn("GET /", html)
+        self.assertNotIn("POST /", html)
+        self.assertNotIn("tenant", html.casefold())
+        self.assertNotIn("preview", html.casefold())
+        self.assertNotIn("campaign_performance", html)
+        self.assertNotIn("ce tenant", dashboard)
+        self.assertNotIn("POST /imports", dashboard)
+        self.assertIn("Réessayer", html)
+        self.assertIn("errorState", history)
+        self.assertIn("Administrateur", auth)
+        self.assertIn("Membre", auth)
+        self.assertNotIn("innerHTML", dashboard)
+        self.assertIn("À faire", dashboard)
+        self.assertIn("Pas encore d’engagement", dashboard)
+        self.assertIn("Aucune donnée", dashboard)
+        self.assertIn("Aucune activité", history)
+        self.assertIn("Aucun contact", (_WEB / "js" / "views" / "flow.js").read_text(encoding="utf-8"))
+        self.assertIn("Mode sûr : aucun envoi", html)
+        self.assertIn("Espace démo", html)
+        self.assertIn("Données d'exemple", dashboard)
+        self.assertIn("Chiffres de démo — aucun envoi.", dashboard)
+        self.assertIn("selected > 0", dashboard)
+        self.assertIn("engagement_is_sample", dashboard)
+        self.assertIn("observed_is_sample", dashboard)
+        self.assertIn("is_demo_workspace", dashboard)
 
 
 if __name__ == "__main__":
