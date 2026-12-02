@@ -440,32 +440,26 @@ async function loadContactsPreview() {
   const hostAtStart = document.getElementById("out-contacts-list");
   if (!hostAtStart) return;
   hostAtStart.replaceChildren(skeleton(4));
-  // Timeout 10 s via Promise.race (api() n'accepte pas AbortSignal).
-  let timedOut = false;
-  const timer = window.setTimeout(() => {
-    timedOut = true;
-  }, CONTACTS_TIMEOUT_MS);
+  // Bloc B : jeton + timeout 10 s + jamais abandonner silencieusement si host détaché.
+  let timeoutId = 0;
   try {
     const dataPromise = api("/v1/contacts");
     const timeoutPromise = new Promise((_, reject) => {
-      window.setTimeout(
+      timeoutId = window.setTimeout(
         () => reject(Object.assign(new Error("Chargement trop long (10 s)."), { name: "AbortError" })),
         CONTACTS_TIMEOUT_MS,
       );
     });
     const data = await Promise.race([dataPromise, timeoutPromise]);
     if (isStaleContactsToken(token, contactsRequestToken)) return;
-    // Ligne fautive historique : paintContactsTable() faisait return si host null
-    // pendant qu'un paint() avait remplacé le DOM → squelette orphelin à jamais.
+    // Bug squelette : l'ancien paintContactsTable() faisait `if (!host) return;`
+    // après un paint() concurrent → #out-contacts-list neuf restait en skeleton.
     let host = document.getElementById("out-contacts-list");
     if (!host) {
       if (!isStaleContactsToken(token, contactsRequestToken)) {
         goToStep("contacts", { reason: "rebind-host", replace: true });
       }
       return;
-    }
-    if (timedOut) {
-      /* la course timeout a déjà rejeté si > 10 s */
     }
     const all = Array.isArray(data.contacts) ? data.contacts : [];
     contactsList = all;
@@ -488,7 +482,7 @@ async function loadContactsPreview() {
       errorState("Liste des contacts indisponible.", message, () => loadContactsPreview()),
     );
   } finally {
-    window.clearTimeout(timer);
+    if (timeoutId) window.clearTimeout(timeoutId);
   }
 }
 
