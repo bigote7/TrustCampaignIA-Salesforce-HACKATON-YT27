@@ -10,6 +10,7 @@ from trustcampaign.core.targeting import (  # noqa: E402
     compare_response,
     load_customers,
     recommend,
+    score,
     select_targets,
     split_train_val_test,
     target_from_model,
@@ -97,6 +98,11 @@ class ResponseModelTests(unittest.TestCase):
         self.assertTrue(curve_path.is_file())
         self.assertIn("threshold", curve_path.read_text(encoding="utf-8-sig").splitlines()[0])
         self.assertGreater(len(report["pr_curve"]), 10)
+
+    def test_score_docstring_uses_twenty_percent(self) -> None:
+        doc = score.__doc__ or ""
+        self.assertIn("20 %", doc)
+        self.assertNotIn("30 %", doc)
 
 
 if __name__ == "__main__":

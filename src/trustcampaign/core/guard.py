@@ -145,6 +145,13 @@ _OBFUSCATED_EMAIL = re.compile(r"\barobase\b|\bpoint\s+(?:fr|com)\b", re.IGNOREC
 _OBFUSCATED_PHONE = re.compile(r"\bz[eé]ro\s+six\b", re.IGNORECASE)
 _PARTIAL_CARD = re.compile(r"\btermin(?:e|ant)\s+par\s+\d{4}\b", re.IGNORECASE)
 _IBAN_WORD = re.compile(r"\bIBAN\b", re.IGNORECASE)
+_SHORT_LINK = re.compile(
+    r"(?<![\w.-])(?:https?://)?(?:www\.)?"
+    r"(?:bit\.ly|bitly\.com|tinyurl\.com|tiny\.cc|t\.co|goo\.gl|ow\.ly|is\.gd|"
+    r"cutt\.ly|shorturl\.at|rb\.gy|buff\.ly|rebrand\.ly)"
+    r"(?:/[^\s<>\"']*)?",
+    re.IGNORECASE,
+)
 
 _LEET_I = str.maketrans(
     {
@@ -370,6 +377,15 @@ def _collect_findings(text: str, source: str) -> list[Finding]:
     for match in _IBAN_WORD.finditer(text):
         add("pii.iban", "critical", "Mention d'IBAN détectée.", match.start(), match.end())
 
+    for match in _SHORT_LINK.finditer(text):
+        add(
+            "compliance.short_link",
+            "warning",
+            "Lien raccourci détecté. La destination est cachée : remplacez-le par l'adresse complète.",
+            match.start(),
+            match.end(),
+        )
+
     _add_normalized_findings(text, findings)
 
     findings.sort(key=lambda item: item.span[0] if item.span else 0)
@@ -553,6 +569,10 @@ _PLAIN_REASONS = {
     ),
     "compliance.missing_subject": "L'e-mail n'a pas d'objet.",
     "compliance.missing_stop": "Le SMS doit indiquer que l'on peut répondre STOP pour se désinscrire.",
+    "compliance.short_link": (
+        "Le texte contient un lien raccourci (bit.ly ou équivalent). "
+        "La destination est cachée : remplacez-le par l'adresse complète avant validation."
+    ),
     "audience.empty": (
         "Personne dans ce segment n'a consenti à être contacté. Choisissez un autre segment ou importez des contacts."
     ),

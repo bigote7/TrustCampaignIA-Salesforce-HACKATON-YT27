@@ -337,11 +337,24 @@ _FIDELITY = "Clients fidèles"
 DEMO_TENANT = "demo"
 MIN_LABELED = 200
 ESTIMATION_NOTE = "estimation sur données de démonstration"
+BADGE_KAGGLE = "Benchmark Kaggle"
+BADGE_ESTIMATION = "Estimation, modèle de démonstration"
+BADGE_TENANT = "Modèle de votre organisation"
+
+
+def model_badge(tenant_id: str, labeled_count: int = 0) -> dict:
+    """Libellé permanent du modèle de ciblage pour ce tenant."""
+    tenant = (tenant_id or "").strip() or DEMO_TENANT
+    if tenant == DEMO_TENANT:
+        return {"code": "kaggle", "label": BADGE_KAGGLE}
+    if int(labeled_count or 0) >= MIN_LABELED:
+        return {"code": "tenant", "label": BADGE_TENANT}
+    return {"code": "estimation", "label": BADGE_ESTIMATION}
 _KAGGLE_BUNDLE: dict | None = None
 _KNOWN_SEGMENTS = SEGMENTS + ("Prospects chauds", "Inactifs 90j", "Décideurs mid-market")
 
 def score(df: list[dict] | None = None) -> list[float]:
-    """Probabilités de réponse sur les 30 % de clients non vus."""
+    """Probabilités de réponse sur les 20 % de clients non vus."""
     return list(_score_holdout(df)["model_scores"])
 
 
@@ -518,14 +531,24 @@ def target_tenant(tenant_id: str | None = None, contacts: list[dict] | None = No
     tenant = (tenant_id or runtime.current_tenant.get() or DEMO_TENANT).strip() or DEMO_TENANT
     if tenant == DEMO_TENANT:
         report = target_from_model()
-        report.update({"source": "kaggle-model", "estimation": False, "note": None, "tenant_id": tenant})
+        badge = model_badge(tenant, 0)
+        report.update({
+            "source": "kaggle-model",
+            "estimation": False,
+            "note": None,
+            "tenant_id": tenant,
+            "badge": badge["code"],
+            "badge_label": badge["label"],
+        })
         return report
 
     rows = contacts if contacts is not None else runtime.require("list_contacts")()
+    rows, consent_excluded = _without_withdrawn_consent(rows)
     labeled_count = sum(1 for item in rows if _contact_label(item) is not None)
     if labeled_count < MIN_LABELED:
         mapped = [_from_store_contact(item) for item in rows]
         report = _select_with_demo_model(mapped)
+        badge = model_badge(tenant, labeled_count)
         report.update(
             {
                 "source": "demo-model",
@@ -533,6 +556,9 @@ def target_tenant(tenant_id: str | None = None, contacts: list[dict] | None = No
                 "note": ESTIMATION_NOTE,
                 "tenant_id": tenant,
                 "labeled_count": labeled_count,
+                "badge": badge["code"],
+                "badge_label": badge["label"],
+                "consent_excluded": consent_excluded,
             }
         )
         return report
@@ -540,6 +566,7 @@ def target_tenant(tenant_id: str | None = None, contacts: list[dict] | None = No
     mapped = [_tenant_row(item) for item in rows]
     labeled = [item for item in mapped if item.get("response") is not None]
     report = _select_with_tenant_model(tenant, labeled, mapped)
+    badge = model_badge(tenant, labeled_count)
     report.update(
         {
             "source": "tenant-model",
@@ -547,6 +574,9 @@ def target_tenant(tenant_id: str | None = None, contacts: list[dict] | None = No
             "note": None,
             "tenant_id": tenant,
             "labeled_count": labeled_count,
+            "badge": badge["code"],
+            "badge_label": badge["label"],
+            "consent_excluded": consent_excluded,
         }
     )
     return report
@@ -656,6 +686,12 @@ def _score_contacts(
     labeled = _apply(ready, cuts) if resegment and cuts else ready
     scores = [model.predict_proba(item) for item in labeled]
     predicted = [1 if score >= model.threshold else 0 for score in scores]
+    if labeled and not any(predicted):
+        keep_n = max(1, len(scores) // 5)
+        order = sorted(range(len(scores)), key=lambda index: scores[index], reverse=True)
+        predicted = [0] * len(scores)
+        for index in order[:keep_n]:
+            predicted[index] = 1
     return _selection_from_scored(
         {
             "labeled": labeled,
@@ -665,6 +701,18 @@ def _score_contacts(
         },
         audience=labeled,
     )
+
+
+def _without_withdrawn_consent(rows: list[dict]) -> tuple[list[dict], int]:
+    """Retire les contacts qui ont un consentement explicitement retiré."""
+    kept: list[dict] = []
+    excluded = 0
+    for item in rows:
+        if "marketing_consent" in item and not item.get("marketing_consent"):
+            excluded += 1
+            continue
+        kept.append(item)
+    return kept, excluded
 
 
 def _contact_label(item: dict) -> int | None:

@@ -3,7 +3,12 @@ __pycache__/
 .pytest_cache/
 *.pyc
 .env
+.env.*
+!.env.example
 data/*.db
 data/models/
 exports/
 .ipynb_checkpoints/
+
+# Dump local d'identifiants Salesforce — ne jamais versionner
+$body = @{.txt

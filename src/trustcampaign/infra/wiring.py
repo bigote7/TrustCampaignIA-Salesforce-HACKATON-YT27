@@ -50,7 +50,9 @@ def _campaign_performance() -> list:
 
 
 def _list_contacts() -> list[dict]:
-    return Database().list_contacts(_tenant())
+    """Contacts du tenant via CRMConnector (SQLite local ou Salesforce)."""
+    connector = runtime.require("crm_connector")
+    return connector.list_contacts(_tenant())
 
 
 def _save_targeting_run(target: dict) -> None:

@@ -11,6 +11,14 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from trustcampaign.core.auth import hash_password
+from trustcampaign.core.dashboard import (
+    ALERT_KIND_LABELS,
+    action_title,
+    classify_alert_code,
+    sample_flags,
+    summarize_alerts,
+)
+from trustcampaign.core.targeting import model_badge
 from trustcampaign.infra.config import db_path, export_dir, schema_path
 
 DEFAULT_TENANT = "demo"
@@ -94,6 +102,9 @@ _CAMPAIGNS = (
     ("TC-2026-007", "Brief mensuel conseils", "Clients fidèles", "email", "nurture", "approved", 0, "2026-10-23T09:00:00+00:00", 1800, 1770, 708, 120, 9, 6, 900.0),
     ("TC-2026-008", "Étude de cas clients", "Décideurs mid-market", "social", "retention", "approved", 0, "2026-10-28T09:00:00+00:00", 3500, 3500, 630, 88, 7, 0, 2100.0),
 )
+
+_DEMO_CONTACT_IDS = tuple(item[0] for item in _CONTACTS)
+_DEMO_CAMPAIGN_IDS = tuple(item[0] for item in _CAMPAIGNS)
 
 _FINDINGS = (
     ("TC-2026-003", "output", "policy.absolute_superiority", "warning", "Supériorité absolue à faire relire."),
@@ -915,10 +926,12 @@ class Database:
         with self.session() as connection:
             row = connection.execute(
                 """
-                SELECT id, tenant_id, created_by, brief, segment, channel, step,
-                       payload, status, updated_at, created_at
-                FROM campaign_drafts
-                WHERE tenant_id = ? AND id = ?
+                SELECT d.id, d.tenant_id, d.created_by, d.brief, d.segment, d.channel, d.step,
+                       d.payload, d.status, d.updated_at, d.created_at, u.email AS author_email
+                FROM campaign_drafts d
+                LEFT JOIN users u
+                  ON u.id = d.created_by AND u.tenant_id = d.tenant_id
+                WHERE d.tenant_id = ? AND d.id = ?
                 """,
                 (tenant_id, draft_id),
             ).fetchone()
@@ -931,11 +944,68 @@ class Database:
             item["payload"] = {}
         return item
 
-    def dashboard(self, tenant_id: str) -> dict:
+    def list_campaign_drafts(
+        self,
+        tenant_id: str,
+        *,
+        status: str = "ready",
+        limit: int = 20,
+        offset: int = 0,
+    ) -> list[dict]:
+        """Liste légère des brouillons d'un tenant (sans payload complet)."""
+        tenant_id = _require_tenant(tenant_id)
+        if status not in {"draft", "ready"}:
+            raise ValueError("Le statut doit être draft ou ready.")
+        limit = max(1, min(int(limit), 50))
+        offset = max(0, int(offset))
+        self.init()
+        with self.session() as connection:
+            rows = connection.execute(
+                """
+                SELECT d.id, d.segment, d.channel, d.status, d.payload,
+                       d.created_at, d.updated_at, u.email AS author_email
+                FROM campaign_drafts d
+                LEFT JOIN users u
+                  ON u.id = d.created_by AND u.tenant_id = d.tenant_id
+                WHERE d.tenant_id = ? AND d.status = ?
+                ORDER BY d.updated_at DESC
+                LIMIT ? OFFSET ?
+                """,
+                (tenant_id, status, limit, offset),
+            ).fetchall()
+        items: list[dict] = []
+        for row in rows:
+            item = _row(row)
+            payload_raw = item.pop("payload", "{}")
+            try:
+                payload = json.loads(payload_raw or "{}")
+            except json.JSONDecodeError:
+                payload = {}
+            versions = payload.get("versions") if isinstance(payload, dict) else None
+            subject = ""
+            if isinstance(versions, list) and versions:
+                first = versions[0] if isinstance(versions[0], dict) else {}
+                subject = str(first.get("subject") or "")
+            items.append(
+                {
+                    "id": item["id"],
+                    "segment": item.get("segment") or "",
+                    "channel": item.get("channel") or "",
+                    "status": item.get("status") or "",
+                    "subject": subject,
+                    "created_at": item.get("created_at"),
+                    "updated_at": item.get("updated_at"),
+                    "author_email": item.get("author_email") or "",
+                }
+            )
+        return items
+
+    def dashboard(self, tenant_id: str, user_id: str | None = None) -> dict:
         tenant_id = _require_tenant(tenant_id)
         self.init()
         now = datetime.now(timezone.utc).replace(microsecond=0)
         cutoff = (now - timedelta(days=30)).isoformat()
+        cutoff_7d = (now - timedelta(days=7)).isoformat()
         with self.session() as connection:
             contacts_count = int(
                 connection.execute(
@@ -1006,6 +1076,18 @@ class Database:
                 """,
                 (tenant_id,),
             ).fetchone()
+            engagement = connection.execute(
+                """
+                SELECT
+                    COALESCE(SUM(sends), 0) AS sends,
+                    COALESCE(SUM(delivered), 0) AS delivered,
+                    COALESCE(SUM(opens), 0) AS opens,
+                    COALESCE(SUM(clicks), 0) AS clicks
+                FROM fact_engagement
+                WHERE tenant_id = ?
+                """,
+                (tenant_id,),
+            ).fetchone()
             campaigns = connection.execute(
                 """
                 SELECT campaign_id, campaign_name, status, created_at
@@ -1026,6 +1108,128 @@ class Database:
                 """,
                 (tenant_id,),
             ).fetchall()
+            alerts_7d = int(
+                connection.execute(
+                    """
+                    SELECT COUNT(*) AS n
+                    FROM fact_security_finding
+                    WHERE tenant_id = ? AND created_at >= ?
+                    """,
+                    (tenant_id, cutoff_7d),
+                ).fetchone()["n"]
+            )
+            imports_rejected = int(
+                connection.execute(
+                    """
+                    SELECT COUNT(*) AS n
+                    FROM imports
+                    WHERE tenant_id = ? AND COALESCE(rows_rejected, 0) > 0
+                    """,
+                    (tenant_id,),
+                ).fetchone()["n"]
+            )
+            ready_drafts = int(
+                connection.execute(
+                    """
+                    SELECT COUNT(*) AS n
+                    FROM campaign_drafts
+                    WHERE tenant_id = ? AND status = 'ready'
+                    """,
+                    (tenant_id,),
+                ).fetchone()["n"]
+            )
+            own_drafts = 0
+            if user_id:
+                own_drafts = int(
+                    connection.execute(
+                        """
+                        SELECT COUNT(*) AS n
+                        FROM campaign_drafts
+                        WHERE tenant_id = ? AND created_by = ? AND status = 'draft'
+                        """,
+                        (tenant_id, user_id),
+                    ).fetchone()["n"]
+                )
+            findings_recent = connection.execute(
+                """
+                SELECT code, created_at
+                FROM fact_security_finding
+                WHERE tenant_id = ?
+                ORDER BY created_at DESC
+                LIMIT 6
+                """,
+                (tenant_id,),
+            ).fetchall()
+            contact_placeholders = ", ".join("?" * len(_DEMO_CONTACT_IDS))
+            campaign_placeholders = ", ".join("?" * len(_DEMO_CAMPAIGN_IDS))
+            engagement_split = connection.execute(
+                f"""
+                SELECT
+                    COALESCE(SUM(
+                        CASE WHEN campaign_id IN ({campaign_placeholders})
+                        THEN COALESCE(sends, 0) + COALESCE(delivered, 0)
+                             + COALESCE(opens, 0) + COALESCE(clicks, 0)
+                        ELSE 0 END
+                    ), 0) AS demo_n,
+                    COALESCE(SUM(
+                        CASE WHEN campaign_id NOT IN ({campaign_placeholders})
+                        THEN COALESCE(sends, 0) + COALESCE(delivered, 0)
+                             + COALESCE(opens, 0) + COALESCE(clicks, 0)
+                        ELSE 0 END
+                    ), 0) AS other_n
+                FROM fact_engagement
+                WHERE tenant_id = ?
+                """,
+                (*_DEMO_CAMPAIGN_IDS, *_DEMO_CAMPAIGN_IDS, tenant_id),
+            ).fetchone()
+            labeled_split = connection.execute(
+                f"""
+                SELECT
+                    COALESCE(SUM(CASE WHEN contact_id IN ({contact_placeholders}) THEN 1 ELSE 0 END), 0)
+                        AS demo_n,
+                    COALESCE(SUM(CASE WHEN contact_id NOT IN ({contact_placeholders}) THEN 1 ELSE 0 END), 0)
+                        AS other_n
+                FROM dim_contact
+                WHERE tenant_id = ? AND a_repondu IS NOT NULL
+                """,
+                (*_DEMO_CONTACT_IDS, *_DEMO_CONTACT_IDS, tenant_id),
+            ).fetchone()
+            demo_contacts = int(
+                connection.execute(
+                    f"""
+                    SELECT COUNT(*) AS n FROM dim_contact
+                    WHERE tenant_id = ? AND contact_id IN ({contact_placeholders})
+                    """,
+                    (tenant_id, *_DEMO_CONTACT_IDS),
+                ).fetchone()["n"]
+            )
+            own_contacts = int(
+                connection.execute(
+                    f"""
+                    SELECT COUNT(*) AS n FROM dim_contact
+                    WHERE tenant_id = ? AND contact_id NOT IN ({contact_placeholders})
+                    """,
+                    (tenant_id, *_DEMO_CONTACT_IDS),
+                ).fetchone()["n"]
+            )
+            demo_campaigns = int(
+                connection.execute(
+                    f"""
+                    SELECT COUNT(*) AS n FROM dim_campaign
+                    WHERE tenant_id = ? AND campaign_id IN ({campaign_placeholders})
+                    """,
+                    (tenant_id, *_DEMO_CAMPAIGN_IDS),
+                ).fetchone()["n"]
+            )
+            own_campaigns = int(
+                connection.execute(
+                    f"""
+                    SELECT COUNT(*) AS n FROM dim_campaign
+                    WHERE tenant_id = ? AND campaign_id NOT IN ({campaign_placeholders})
+                    """,
+                    (tenant_id, *_DEMO_CAMPAIGN_IDS),
+                ).fetchone()["n"]
+            )
 
         by_status = {"approved": 0, "needs_review": 0, "blocked": 0}
         for row in status_rows:
@@ -1068,23 +1272,99 @@ class Database:
             series.append({"day": day, "count": counts_by_day.get(day, 0)})
 
         imports_recent = [_row(row) for row in imports]
-        activity = _dashboard_activity(campaigns, imports_recent, actions)
+        activity = _dashboard_activity(campaigns, imports_recent, actions, findings_recent)
+        labeled_n = int(labeled["n"])
+        badge = model_badge(tenant_id, labeled_n)
+        targeting_payload["labeled_count"] = labeled_n
+        targeting_payload["badge"] = badge["code"]
+        targeting_payload["badge_label"] = badge["label"]
+        campaign_total = sum(by_status.values())
+        alerts_30d = [
+            {"type": row["type"], "count": int(row["count"]), "severity": row["severity"]}
+            for row in alerts
+        ]
+        flags = sample_flags(
+            demo_engagement=int(engagement_split["demo_n"] or 0),
+            other_engagement=int(engagement_split["other_n"] or 0),
+            labeled_demo=int(labeled_split["demo_n"] or 0),
+            labeled_other=int(labeled_split["other_n"] or 0),
+            demo_assets=demo_contacts + demo_campaigns,
+            own_assets=own_contacts + own_campaigns,
+        )
         return {
             "contacts_count": contacts_count,
+            "is_empty": contacts_count == 0 and campaign_total == 0,
             "imports_recent": imports_recent,
             "campaigns_by_status": by_status,
+            "prepared_sends": int(engagement["sends"] or 0),
+            "delivered": int(engagement["delivered"] or 0),
+            "opens": int(engagement["opens"] or 0),
+            "clicks": int(engagement["clicks"] or 0),
             "response": {
                 "predicted": predicted,
-                "observed": float(labeled["rate"]) if int(labeled["n"]) else None,
-                "labeled_contacts": int(labeled["n"]),
+                "observed": float(labeled["rate"]) if labeled_n else None,
+                "labeled_contacts": labeled_n,
             },
-            "security_alerts_30d": [
-                {"type": row["type"], "count": int(row["count"]), "severity": row["severity"]}
-                for row in alerts
-            ],
+            "security_alerts_30d": alerts_30d,
+            "alerts_by_kind": summarize_alerts(alerts_30d),
             "targeting": targeting_payload,
             "alerts_by_day": series,
             "activity": activity,
+            "todo_counts": {
+                "contacts_count": contacts_count,
+                "needs_review": by_status["needs_review"],
+                "imports_rejected": imports_rejected,
+                "alerts_7d": alerts_7d,
+                "ready_drafts": ready_drafts,
+                "own_drafts": own_drafts,
+                "selected_count": int(targeting_payload["selected_count"] or 0),
+            },
+            "engagement_is_sample": flags["engagement_is_sample"],
+            "observed_is_sample": flags["observed_is_sample"],
+            "is_demo_workspace": flags["is_demo_workspace"],
+        }
+
+    def load_demo(self, tenant_id: str) -> dict:
+        """Copie les contacts et campagnes d'exemple dans ce tenant, sans toucher aux autres."""
+        tenant_id = _require_tenant(tenant_id)
+        self.init()
+        contact_ids = [item[0] for item in _CONTACTS]
+        campaign_ids = [item[0] for item in _CAMPAIGNS]
+        with self.session() as connection:
+            _ensure_tenant(connection, tenant_id)
+            before_contacts = _count_ids(connection, "dim_contact", "contact_id", tenant_id, contact_ids)
+            before_campaigns = _count_ids(connection, "dim_campaign", "campaign_id", tenant_id, campaign_ids)
+            _insert_demo(connection, tenant_id, force_consent=True)
+            after_contacts = _count_ids(connection, "dim_contact", "contact_id", tenant_id, contact_ids)
+            after_campaigns = _count_ids(connection, "dim_campaign", "campaign_id", tenant_id, campaign_ids)
+            total_contacts = int(
+                connection.execute(
+                    "SELECT COUNT(*) AS n FROM dim_contact WHERE tenant_id = ?",
+                    (tenant_id,),
+                ).fetchone()["n"]
+            )
+            total_campaigns = int(
+                connection.execute(
+                    "SELECT COUNT(*) AS n FROM dim_campaign WHERE tenant_id = ?",
+                    (tenant_id,),
+                ).fetchone()["n"]
+            )
+        created = after_contacts > before_contacts or after_campaigns > before_campaigns
+        if created:
+            self.log_action(
+                tenant_id,
+                {
+                    "name": "demo_load_attestation",
+                    "contacts": len(_CONTACTS),
+                    "campaigns": len(_CAMPAIGNS),
+                },
+            )
+        return {
+            "contacts": total_contacts,
+            "campaigns": total_campaigns,
+            "demo_contacts": len(_CONTACTS),
+            "demo_campaigns": len(_CAMPAIGNS),
+            "already_loaded": not created,
         }
 
     def _migrate_legacy(self, connection: sqlite3.Connection) -> None:
@@ -1302,44 +1582,82 @@ class Database:
         ).fetchone()["n"]
         if existing:
             return
-        connection.executemany(
+        _insert_demo(connection, DEFAULT_TENANT, force_consent=False)
+
+
+def _count_ids(
+    connection: sqlite3.Connection,
+    table: str,
+    column: str,
+    tenant_id: str,
+    ids: list[str],
+) -> int:
+    if not ids:
+        return 0
+    placeholders = ",".join("?" * len(ids))
+    row = connection.execute(
+        f"SELECT COUNT(*) AS n FROM {table} WHERE tenant_id = ? AND {column} IN ({placeholders})",
+        (tenant_id, *ids),
+    ).fetchone()
+    return int(row["n"])
+
+
+def _insert_demo(connection: sqlite3.Connection, tenant_id: str, *, force_consent: bool) -> dict:
+    contacts_added = 0
+    for item in _CONTACTS:
+        consent = 1 if force_consent else item[4]
+        cursor = connection.execute(
             """
-            INSERT INTO dim_contact (
+            INSERT OR IGNORE INTO dim_contact (
                 tenant_id, contact_id, full_name, email, segment, marketing_consent, lifecycle_stage, salesforce_id
             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            [(DEFAULT_TENANT, *item) for item in _CONTACTS],
+            (tenant_id, item[0], item[1], item[2], item[3], consent, item[5], item[6]),
         )
-        for item in _CAMPAIGNS:
-            (
-                campaign_id, name, segment, channel, intent, status, score, created_at,
-                sends, delivered, opens, clicks, conversions, unsubscribes, revenue,
-            ) = item
-            connection.execute(
-                """
-                INSERT INTO dim_campaign (
-                    tenant_id, campaign_id, campaign_name, segment, channel, intent, status,
-                    risk_score, subject, body, cta, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '', '', '', ?)
-                """,
-                (DEFAULT_TENANT, campaign_id, name, segment, channel, intent, status, score, created_at),
-            )
-            connection.execute(
-                """
-                INSERT INTO fact_engagement (
-                    tenant_id, campaign_id, sends, delivered, opens, clicks, conversions, unsubscribes, revenue_eur
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-                """,
-                (DEFAULT_TENANT, campaign_id, sends, delivered, opens, clicks, conversions, unsubscribes, revenue),
-            )
-        connection.executemany(
+        contacts_added += cursor.rowcount
+    campaigns_added = 0
+    for item in _CAMPAIGNS:
+        (
+            campaign_id, name, segment, channel, intent, status, score, created_at,
+            sends, delivered, opens, clicks, conversions, unsubscribes, revenue,
+        ) = item
+        cursor = connection.execute(
+            """
+            INSERT OR IGNORE INTO dim_campaign (
+                tenant_id, campaign_id, campaign_name, segment, channel, intent, status,
+                risk_score, subject, body, cta, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, '', '', '', ?)
+            """,
+            (tenant_id, campaign_id, name, segment, channel, intent, status, score, created_at),
+        )
+        campaigns_added += cursor.rowcount
+        connection.execute(
+            """
+            INSERT OR IGNORE INTO fact_engagement (
+                tenant_id, campaign_id, sends, delivered, opens, clicks, conversions, unsubscribes, revenue_eur
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (tenant_id, campaign_id, sends, delivered, opens, clicks, conversions, unsubscribes, revenue),
+        )
+    for item in _FINDINGS:
+        exists = connection.execute(
+            """
+            SELECT 1 FROM fact_security_finding
+            WHERE tenant_id = ? AND campaign_id = ? AND code = ?
+            """,
+            (tenant_id, item[0], item[2]),
+        ).fetchone()
+        if exists:
+            continue
+        connection.execute(
             """
             INSERT INTO fact_security_finding (
                 tenant_id, campaign_id, source, code, severity, message, created_at
             ) VALUES (?, ?, ?, ?, ?, ?, '2026-10-20T09:00:00+00:00')
             """,
-            [(DEFAULT_TENANT, *item) for item in _FINDINGS],
+            (tenant_id, *item),
         )
+    return {"contacts": contacts_added, "campaigns": campaigns_added}
 
 
 def export_power_bi(tenant_id: str, target: Path | None = None) -> list[Path]:
@@ -1524,7 +1842,7 @@ def _csv_value(value: object) -> object:
     return value
 
 
-def _dashboard_activity(campaigns, imports: list[dict], actions) -> list[dict]:
+def _dashboard_activity(campaigns, imports: list[dict], actions, findings=None) -> list[dict]:
     items: list[dict] = []
     for row in campaigns:
         items.append(
@@ -1555,13 +1873,23 @@ def _dashboard_activity(campaigns, imports: list[dict], actions) -> list[dict]:
         items.append(
             {
                 "kind": "action",
-                "title": label,
+                "title": action_title(label),
+                "status": None,
+                "at": row["created_at"],
+            }
+        )
+    for row in findings or []:
+        kind_code = classify_alert_code(row["code"])
+        items.append(
+            {
+                "kind": "alert",
+                "title": ALERT_KIND_LABELS.get(kind_code, "Alerte"),
                 "status": None,
                 "at": row["created_at"],
             }
         )
     items.sort(key=lambda item: str(item.get("at") or ""), reverse=True)
-    return items[:10]
+    return items[:5]
 
 
 def _row(row: sqlite3.Row) -> dict:

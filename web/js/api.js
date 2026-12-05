@@ -26,7 +26,10 @@ export async function api(path, options) {
     }
   }
   if (response.status === 401 && path.indexOf("/auth/") !== 0) {
-    expireSession("Session expirée. Veuillez vous reconnecter.");
+    // Ne pas tuer une session plus récente : une 401 en retard (requête d'avant login) doit être ignorée.
+    if (accessToken && accessToken === token()) {
+      expireSession("Session expirée. Veuillez vous reconnecter.");
+    }
     throw new Error("Session expirée. Veuillez vous reconnecter.");
   }
   if (!response.ok) throw new Error(apiMessage(data, response.status));

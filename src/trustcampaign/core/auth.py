@@ -9,6 +9,8 @@ import bcrypt
 import jwt
 
 TOKEN_TTL_SECONDS = 3600
+MIN_JWT_SECRET_LENGTH = 32
+MIN_PASSWORD_LENGTH = 8
 _ALGORITHM = "HS256"
 _TEST_SECRET = "test-jwt-secret-not-for-production-use"
 
@@ -23,16 +25,19 @@ def in_test_mode() -> bool:
 
 def jwt_secret() -> str:
     secret = (os.environ.get("JWT_SECRET") or "").strip()
-    if secret:
-        return secret
     if in_test_mode():
-        return _TEST_SECRET
-    raise RuntimeError("JWT_SECRET est obligatoire hors mode test.")
+        return secret or _TEST_SECRET
+    if len(secret) < MIN_JWT_SECRET_LENGTH:
+        raise RuntimeError(
+            "JWT_SECRET doit contenir au moins 32 caractères. "
+            "Définissez-le dans .env avant de démarrer l'API (hors tests)."
+        )
+    return secret
 
 
 def hash_password(password: str) -> str:
-    if not isinstance(password, str) or not password:
-        raise ValueError("Le mot de passe est obligatoire.")
+    if not isinstance(password, str) or len(password) < MIN_PASSWORD_LENGTH:
+        raise ValueError("Le mot de passe doit contenir au moins 8 caractères.")
     return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt()).decode("ascii")
 
 

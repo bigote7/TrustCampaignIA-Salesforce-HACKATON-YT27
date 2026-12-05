@@ -1,5 +1,5 @@
 import { api, invoke } from "../api.js";
-import { currentRole, identity } from "../auth.js";
+import { currentRole, identity, setCrmChip } from "../auth.js";
 import { paintTrace } from "../trace.js";
 import {
   emptyActions,
@@ -39,7 +39,9 @@ let verifiedOk = false;
 let approvedMeta = "";
 let contactsList = [];
 let contactsRequestToken = 0;
+let rebindTries = 0;
 let bootstrapping = false;
+let applyingHash = false;
 let lastGateMessage = "";
 let lastGateAttempted = "";
 
@@ -122,11 +124,18 @@ export function goToStep(step, options) {
     lastGateAttempted = "";
   }
   const hash = "#/campagne/" + next;
-  if (location.hash !== hash) {
-    if (replace) history.replaceState(null, "", hash);
-    else location.hash = hash;
+  applyingHash = true;
+  try {
+    if (location.hash !== hash) {
+      if (replace) history.replaceState(null, "", hash);
+      else location.hash = hash;
+    }
+    paintFlow(next, { reason: reason, redirected: redirected, attempted: attempted });
+  } finally {
+    window.setTimeout(() => {
+      applyingHash = false;
+    }, 0);
   }
-  paintFlow(next, { reason: reason, redirected: redirected, attempted: attempted });
   return !redirected;
 }
 
@@ -148,10 +157,20 @@ export function render(root) {
   if (!hasShell) {
     mountTemplate("view-flow", root);
     bindDemoListener();
+    dashboard = null;
   }
-  document.getElementById("flow-main").hidden = !admin;
-  document.getElementById("flow-member").hidden = admin;
+  const main = document.getElementById("flow-main");
+  const member = document.getElementById("flow-member");
+  if (main) main.hidden = !admin;
+  if (member) member.hidden = admin;
   if (!admin) return;
+  // goToStep vient de peindre : ne pas écraser avec un bootstrap concurrent.
+  if (applyingHash && hasShell) return;
+  const parsed = parseCampagneStep(location.hash);
+  const step = parsed || "contacts";
+  if (!hasShell) {
+    paintFlow(canAccessStep(step) ? step : maxAllowedStep());
+  }
   void bootstrapFlow();
 }
 
@@ -164,9 +183,11 @@ async function bootstrapFlow() {
       if (body && !body.childElementCount) body.replaceChildren(skeleton(4));
       dashboard = await api("/dashboard");
     }
+    if (applyingHash) return;
     const parsed = parseCampagneStep(location.hash);
+    // #/campagne (sans étape) : toujours démarrer à l'import CSV.
     if (parsed === null) {
-      goToStep(pickStep(dashboard), { reason: "default", replace: true });
+      goToStep("contacts", { reason: "default", replace: true });
       return;
     }
     if (parsed === undefined) {
@@ -324,46 +345,19 @@ function paintContacts(body) {
   const card = document.createElement("section");
   card.className = "card";
   const heading = document.createElement("h2");
-  heading.textContent = "Contacts";
+  heading.textContent = "Nouvelle campagne";
+  const intro = document.createElement("p");
+  intro.className = "hint";
+  intro.textContent = "Étape 1 — contacts. Ensuite ciblage, puis validation du message. Rien n’est envoyé.";
   const count = contactsCount();
-  card.append(heading);
+  card.append(heading, intro);
 
   const importBtn = document.createElement("button");
   importBtn.type = "button";
   importBtn.className = "btn btn-secondary";
   importBtn.id = "btn-import";
-  importBtn.textContent = "Importer";
+  importBtn.textContent = "Importer un CSV";
   importBtn.addEventListener("click", onImport);
-
-  if (count <= 0) {
-    contactsList = [];
-    const empty = emptyState("Aucun contact");
-    const demo = document.createElement("button");
-    demo.type = "button";
-    demo.className = "btn";
-    demo.id = "btn-flow-demo-load";
-    demo.textContent = "Charger l'exemple";
-    demo.addEventListener("click", loadDemoContacts);
-    empty.append(emptyActions(demo, importBtn));
-    card.append(empty);
-  } else {
-    const listHost = document.createElement("div");
-    listHost.id = "out-contacts-list";
-    listHost.className = "contacts-preview";
-    listHost.setAttribute("aria-live", "polite");
-    listHost.replaceChildren(skeleton(4));
-    const nextWrap = document.createElement("div");
-    nextWrap.className = "welcome-actions contacts-next";
-    const skip = document.createElement("button");
-    skip.type = "button";
-    skip.className = "btn";
-    skip.id = "btn-flow-skip-import";
-    skip.textContent = "Passer au ciblage";
-    skip.addEventListener("click", () => goToStep("cibler", { reason: "cta-cibler" }));
-    nextWrap.append(skip);
-    card.append(listHost, nextWrap);
-    void loadContactsPreview();
-  }
 
   const fileLabel = document.createElement("label");
   fileLabel.setAttribute("for", "import-file");
@@ -373,6 +367,9 @@ function paintContacts(body) {
   file.className = "import-file";
   file.type = "file";
   file.accept = ".csv,text/csv";
+  file.addEventListener("change", () => {
+    if (file.files && file.files[0]) onImport();
+  });
 
   const consentLabel = document.createElement("label");
   consentLabel.className = "consent-check";
@@ -392,6 +389,39 @@ function paintContacts(body) {
   });
   consentLabel.append(consent, document.createTextNode(" Consentement OK "), tip);
 
+  if (count <= 0) {
+    contactsList = [];
+    const empty = emptyState(
+      "Aucun contact",
+      "Chargez l'exemple ou importez un CSV pour créer la campagne.",
+    );
+    const demo = document.createElement("button");
+    demo.type = "button";
+    demo.className = "btn";
+    demo.id = "btn-flow-demo-load";
+    demo.textContent = "Charger l'exemple";
+    demo.addEventListener("click", loadDemoContacts);
+    empty.append(emptyActions(demo));
+    card.append(empty);
+  } else {
+    const listHost = document.createElement("div");
+    listHost.id = "out-contacts-list";
+    listHost.className = "contacts-preview";
+    listHost.setAttribute("aria-live", "polite");
+    listHost.replaceChildren(skeleton(4));
+    const nextWrap = document.createElement("div");
+    nextWrap.className = "welcome-actions contacts-next";
+    const skip = document.createElement("button");
+    skip.type = "button";
+    skip.className = "btn";
+    skip.id = "btn-flow-skip-import";
+    skip.textContent = "Étape suivante →";
+    skip.addEventListener("click", () => goToStep("cibler", { reason: "cta-cibler" }));
+    nextWrap.append(skip);
+    card.append(listHost, nextWrap);
+    void loadContactsPreview();
+  }
+
   const templateLink = document.createElement("a");
   templateLink.href = "#";
   templateLink.id = "link-import-template";
@@ -406,11 +436,9 @@ function paintContacts(body) {
     link.click();
     URL.revokeObjectURL(url);
   });
-  const detailNodes = [];
-  const actions = document.createElement("div");
-  actions.className = "import-actions";
-  actions.append(templateLink);
-  detailNodes.push(actions);
+  const importZone = document.createElement("div");
+  importZone.className = "import-zone";
+  importZone.append(fileLabel, file, consentLabel, importBtn, templateLink);
 
   const summary = document.createElement("div");
   summary.className = "out";
@@ -418,20 +446,51 @@ function paintContacts(body) {
   const errors = document.createElement("div");
   errors.className = "out";
   errors.id = "out-import-errors";
-  const nodes = [fileLabel, file, consentLabel];
-  if (count > 0) nodes.push(importBtn);
-  nodes.push(
-    detailsBlock(
-      [
-        "CSV UTF-8, e-mail obligatoire.",
-        "Colonnes utiles : email, nom, consentement (oui/non), segment…",
-      ],
-      detailNodes,
-    ),
-    summary,
-    errors,
-  );
-  card.append(...nodes);
+
+  const crmSource = String((dashboard && dashboard.crm_source) || "").toLowerCase();
+  const isSalesforce = crmSource === "salesforce";
+  setCrmChip(crmSource);
+
+  if (isSalesforce && count > 0) {
+    const sourceRow = document.createElement("div");
+    sourceRow.className = "source-row";
+    const sourceLabel = document.createElement("p");
+    sourceLabel.className = "hint";
+    sourceLabel.textContent = "Source des contacts";
+    const sfBadge = document.createElement("span");
+    sfBadge.className = "badge badge-sf";
+    sfBadge.textContent = "Salesforce";
+    sourceRow.append(sourceLabel, sfBadge);
+    card.insertBefore(sourceRow, card.children[2] || null);
+
+    const csvDetails = document.createElement("details");
+    csvDetails.className = "import-zone import-secondary";
+    const summaryCsv = document.createElement("summary");
+    summaryCsv.textContent = "Importer un fichier CSV complémentaire (optionnel — réservé Admin)";
+    csvDetails.append(
+      summaryCsv,
+      importZone,
+      detailsBlock(
+        [
+          "CSV UTF-8, e-mail obligatoire.",
+          "Colonnes utiles : email, nom, consentement (oui/non), segment…",
+        ],
+      ),
+    );
+    card.append(csvDetails, summary, errors);
+  } else {
+    card.append(
+      importZone,
+      detailsBlock(
+        [
+          "CSV UTF-8, e-mail obligatoire.",
+          "Colonnes utiles : email, nom, consentement (oui/non), segment…",
+        ],
+      ),
+      summary,
+      errors,
+    );
+  }
   body.append(card);
 }
 
@@ -456,23 +515,31 @@ async function loadContactsPreview() {
     // après un paint() concurrent → #out-contacts-list neuf restait en skeleton.
     let host = document.getElementById("out-contacts-list");
     if (!host) {
-      if (!isStaleContactsToken(token, contactsRequestToken)) {
+      if (!isStaleContactsToken(token, contactsRequestToken) && rebindTries < 1) {
+        rebindTries += 1;
         goToStep("contacts", { reason: "rebind-host", replace: true });
       }
       return;
     }
+    rebindTries = 0;
     const all = Array.isArray(data.contacts) ? data.contacts : [];
     contactsList = all;
+    if (data.source) {
+      if (!dashboard) dashboard = {};
+      dashboard.crm_source = data.source;
+      setCrmChip(data.source);
+    }
     if (!all.length) {
       host.replaceChildren(emptyState("Aucun contact", "Importez un CSV ou chargez l’exemple."));
       return;
     }
-    paintContactsReady(host, all);
+    paintContactsReady(host, all, data.source);
   } catch (error) {
     if (isStaleContactsToken(token, contactsRequestToken)) return;
     const host = document.getElementById("out-contacts-list");
     if (!host) {
-      if (!isStaleContactsToken(token, contactsRequestToken)) {
+      if (!isStaleContactsToken(token, contactsRequestToken) && rebindTries < 1) {
+        rebindTries += 1;
         goToStep("contacts", { reason: "rebind-host-error", replace: true });
       }
       return;
@@ -486,7 +553,7 @@ async function loadContactsPreview() {
   }
 }
 
-function paintContactsReady(host, all) {
+function paintContactsReady(host, all, source) {
   const withConsent = all.filter((row) => Boolean(row.marketing_consent)).length;
   const withoutConsent = all.length - withConsent;
   const segments = {};
@@ -497,6 +564,8 @@ function paintContactsReady(host, all) {
   const topSegments = Object.keys(segments)
     .sort((a, b) => segments[b] - segments[a])
     .slice(0, 3);
+  const crmSource = String(source || (dashboard && dashboard.crm_source) || "").toLowerCase();
+  const isSalesforce = crmSource === "salesforce";
 
   const summary = document.createElement("div");
   summary.className = "contacts-summary";
@@ -516,7 +585,10 @@ function paintContactsReady(host, all) {
   table.className = "data-table contacts-table";
   const thead = document.createElement("thead");
   const headRow = document.createElement("tr");
-  ["E-mail", "Nom", "Segment", "Consentement", "Réponse"].forEach((label) => {
+  const headers = isSalesforce
+    ? ["Contact", "Segment", "E-mail (masqué)", "Consentement", "Source"]
+    : ["E-mail", "Nom", "Segment", "Consentement", "Réponse"];
+  headers.forEach((label) => {
     const th = document.createElement("th");
     th.scope = "col";
     th.textContent = label;
@@ -528,23 +600,48 @@ function paintContactsReady(host, all) {
     const tr = document.createElement("tr");
     const consentOk = Boolean(row.marketing_consent);
     tr.dataset.consent = consentOk ? "yes" : "no";
-    [
-      maskEmail(row.email),
-      row.full_name || "—",
-      row.segment || "—",
-      consentOk ? "Oui" : "Non",
-      responseLabel(row),
-    ].forEach((value, index) => {
-      const td = document.createElement("td");
-      if (index === 3) {
-        const badge = statusBadge(consentOk ? "approved" : "blocked");
-        badge.textContent = value;
-        td.append(badge);
-      } else {
-        td.textContent = value;
-      }
-      tr.append(td);
-    });
+    if (isSalesforce) {
+      [
+        row.full_name || "—",
+        row.segment || "—",
+        maskEmail(row.email),
+        consentOk ? "Oui" : "Non",
+        "Salesforce",
+      ].forEach((value, index) => {
+        const td = document.createElement("td");
+        if (index === 3) {
+          const badge = statusBadge(consentOk ? "approved" : "blocked");
+          badge.textContent = value;
+          td.append(badge);
+        } else if (index === 4) {
+          const chip = document.createElement("span");
+          chip.className = "badge-sf-inline";
+          chip.textContent = value;
+          td.append(chip);
+        } else {
+          td.textContent = value;
+        }
+        tr.append(td);
+      });
+    } else {
+      [
+        maskEmail(row.email),
+        row.full_name || "—",
+        row.segment || "—",
+        consentOk ? "Oui" : "Non",
+        responseLabel(row),
+      ].forEach((value, index) => {
+        const td = document.createElement("td");
+        if (index === 3) {
+          const badge = statusBadge(consentOk ? "approved" : "blocked");
+          badge.textContent = value;
+          td.append(badge);
+        } else {
+          td.textContent = value;
+        }
+        tr.append(td);
+      });
+    }
     tbody.append(tr);
   });
   table.append(thead, tbody);
@@ -573,6 +670,9 @@ async function loadDemoContacts() {
     const count = contactsCount();
     toast(count + " contacts chargés");
     goToStep("contacts", { reason: "demo-load", replace: true });
+    if (count >= 1) {
+      goToStep("cibler", { reason: "demo-load-next" });
+    }
     const host = document.getElementById("out-import-summary");
     if (host) {
       host.className = "out";
@@ -592,12 +692,15 @@ async function loadDemoContacts() {
 
 async function onImport() {
   const input = document.getElementById("import-file");
-  const file = input.files && input.files[0];
+  const file = input && input.files && input.files[0];
   if (!file) {
+    if (input && typeof input.click === "function") {
+      input.click();
+      return;
+    }
     const msg = oneLineError("Fichier manquant", "Choisissez un CSV");
     setText("out-import-summary", msg, "error");
     toast(msg, "error");
-    input && input.focus();
     return;
   }
   const button = document.getElementById("btn-import");
@@ -649,6 +752,9 @@ function paintTarget(body) {
   card.className = "card";
   const heading = document.createElement("h2");
   heading.textContent = "Cibler";
+  const intro = document.createElement("p");
+  intro.className = "hint";
+  intro.textContent = "Étape 2 — le modèle choisit les contacts. Ensuite vous rédigez et validez le message. Rien n’est envoyé.";
   const badge = document.createElement("span");
   badge.id = "targeting-badge";
   badge.hidden = true;
@@ -667,12 +773,12 @@ function paintTarget(body) {
   run.type = "button";
   run.className = "btn";
   run.id = "btn-run";
-  run.textContent = "Cibler";
+  run.textContent = "Lancer le ciblage";
   run.addEventListener("click", onTarget);
   const out = document.createElement("div");
   out.className = "out";
   out.id = "out-run";
-  card.append(heading, badge, run, detailsBlock([], [thresholdLine]), out);
+  card.append(heading, intro, badge, run, detailsBlock([], [thresholdLine]), out);
   body.append(card);
   paintBadge(dashboard && dashboard.targeting);
   paintThreshold((dashboard && dashboard.targeting && dashboard.targeting.threshold) || null);
@@ -713,9 +819,7 @@ async function onTarget() {
     dashboard = await api("/dashboard");
     paintBadge(dashboard.targeting);
     paintThreshold(t.threshold);
-    const selected = Number(t.selected_count) || 0;
-    const audience = Number(t.audience) || 0;
-    toast(selected + " retenus sur " + audience);
+    toast(targetLine(t));
     showTargetSummary(t, (report.campaigns || {}).recommended);
   } catch (error) {
     const msg = oneLineError(error.message || String(error), "Relancez le ciblage");
@@ -734,7 +838,6 @@ function showTargetSummary(target, recommended) {
   out.className = "out";
   out.replaceChildren();
   const selected = Number(target.selected_count) || 0;
-  const audience = Number(target.audience) || 0;
   const status = recommended && recommended.status
     ? recommended.status
     : selected > 0
@@ -742,11 +845,22 @@ function showTargetSummary(target, recommended) {
       : "blocked";
   out.append(
     feedbackBlock({
-      message: selected + " retenus sur " + audience,
+      message: targetLine(target),
       status: status,
       onNext: selected > 0 ? () => goToStep("valider", { reason: "after-target" }) : null,
     }),
   );
+}
+
+function targetLine(target) {
+  const selected = Number(target && target.selected_count) || 0;
+  const audience = Number(target && target.audience) || 0;
+  const excluded = Number(target && target.consent_excluded) || 0;
+  let line = selected + " retenus sur " + audience;
+  if (excluded > 0) {
+    line += " · " + excluded + " exclus (consentement retiré)";
+  }
+  return line;
 }
 
 function dominantSegment(mix) {
@@ -1182,8 +1296,14 @@ function paintAfterApprove() {
   if (!after) return;
   after.hidden = false;
   after.replaceChildren();
+  const push = document.createElement("button");
+  push.type = "button";
+  push.className = "btn";
+  push.id = "btn-flow-push-sf";
+  push.textContent = "Pousser vers Salesforce";
+  push.addEventListener("click", onPushSalesforce);
   const history = document.createElement("a");
-  history.className = "btn";
+  history.className = "btn btn-secondary";
   history.href = "#/history";
   history.textContent = "Voir l'historique";
   const again = document.createElement("button");
@@ -1197,7 +1317,53 @@ function paintAfterApprove() {
     approvedMeta = "";
     goToStep("contacts", { reason: "nouvelle-campagne" });
   });
-  after.append(history, again);
+  const hint = document.createElement("p");
+  hint.className = "hint";
+  hint.id = "flow-push-hint";
+  hint.textContent =
+    "Après validation humaine : une Task par contact, {{FirstName}} remplacé par le prénom (pas d'e-mail automatique).";
+  after.append(push, history, again, hint);
+}
+
+async function onPushSalesforce() {
+  if (!draftId) {
+    toast(oneLineError("Brouillon manquant", "Approuvez d'abord le message"), "error");
+    return;
+  }
+  const button = document.getElementById("btn-flow-push-sf");
+  const hint = document.getElementById("flow-push-hint");
+  if (button) {
+    button.disabled = true;
+    button.textContent = "Envoi Salesforce…";
+  }
+  try {
+    const version = ((preview && preview.versions) || [])[0] || {};
+    const data = await api("/v1/crm/push-approved", {
+      method: "POST",
+      body: JSON.stringify({
+        draft_id: draftId,
+        subject: version.subject || "",
+        body: version.body || "",
+      }),
+    });
+    const pushed = Number(data.pushed) || 0;
+    const failed = Number(data.failed) || 0;
+    const msg =
+      "Salesforce : " + pushed + " Task" + (pushed > 1 ? "s" : "") +
+      (failed ? " · " + failed + " échec(s)" : "") +
+      " · pas d'e-mail auto";
+    toast(msg);
+    if (hint) hint.textContent = msg + ". Vérifiez les Tasks sur les Contacts dans Salesforce.";
+    if (button) button.textContent = "Déjà poussé vers Salesforce";
+  } catch (error) {
+    const msg = oneLineError(error.message || String(error), "Vérifiez le token Salesforce");
+    toast(msg, "error");
+    if (hint) hint.textContent = msg;
+    if (button) {
+      button.disabled = false;
+      button.textContent = "Pousser vers Salesforce";
+    }
+  }
 }
 
 function formatLocalTime(date) {

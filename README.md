@@ -35,7 +35,12 @@ Schéma SQL : `sql/schema.sql`. Isolation des lignes par `tenant_id` (clés comp
 
 - Inscription : `POST /auth/register` crée un tenant et un utilisateur **admin**.
 - Connexion : `POST /auth/login` renvoie un JWT Bearer. Durée : **3600 s** (`TOKEN_TTL_SECONDS` dans `src/trustcampaign/core/auth.py` ; le champ `expires_in` du login le confirme).
-- Le mot de passe est hashé avec bcrypt. Les claims du jeton sont `user_id`, `tenant_id`, `role`.
+- Le mot de passe d'inscription fait au moins **8** caractères. Il est hashé avec bcrypt. Les claims du jeton sont `user_id`, `tenant_id`, `role`.
+
+```powershell
+$env:PYTHONPATH = "src"
+python -c "from trustcampaign.core.auth import MIN_JWT_SECRET_LENGTH, MIN_PASSWORD_LENGTH; print(MIN_JWT_SECRET_LENGTH, MIN_PASSWORD_LENGTH)"
+```
 - **Le rôle et le tenant viennent uniquement du JWT.** Un champ `role` ou `tenant_id` dans le corps ou la query est ignoré.
 - Hors `/`, `/health` et `/auth/*`, l'absence de jeton répond **401**. Un `member` sur une route admin répond **403**.
 
@@ -65,7 +70,7 @@ Reproduire l'isolation API : `python -m pytest tests/test_api.py tests/test_tena
 Modèle téléchargeable dans le cockpit (`modele_contacts.csv`) :
 
 ```text
-email,nom,âge,année de naissance,revenu,dépenses,dernière_achat,segment,a_répondu
+email,nom,âge,année de naissance,revenu,dépenses,dernière_achat,segment,a_répondu,consentement
 ```
 
 | Colonne | Obligatoire | Règle |
@@ -75,6 +80,7 @@ email,nom,âge,année de naissance,revenu,dépenses,dernière_achat,segment,a_r�
 | `revenu`, `dépenses`, `dernier_achat`, `année de naissance`, `âge` | non | nombre ; absent = NULL |
 | `a_répondu` | non | `0`/`1`, `oui`/`non`, `true`/`false` ; absent = NULL |
 | `date_dernière_réponse` | non | texte ; absent = NULL |
+| `consentement` | non | `oui`/`non` (ou `0`/`1`). Si la colonne est absente, l'admin doit cocher « Je confirme disposer du consentement de ces contacts » ; sans cette attestation l'import est refusé (journal `import_consent_attestation`). |
 
 Colonnes inconnues ignorées. Une colonne absente n'est **jamais** une erreur : la valeur stockée est NULL.
 
@@ -158,12 +164,12 @@ Copier `.env.example` vers `.env`. Le CLI charge `.env` s'il existe (sans écras
 | `TRUSTCAMPAIGN_LLM_BASE_URL` | `https://api.openai.com/v1` | Endpoint Chat Completions si `real` |
 | `TRUSTCAMPAIGN_LLM_API_KEY` | vide | Clé API si `real` |
 | `TRUSTCAMPAIGN_LLM_MODEL` | `gpt-4o-mini` | Modèle si `real` |
-| `JWT_SECRET` | obligatoire hors tests | Secret HMAC du JWT |
+| `JWT_SECRET` | obligatoire hors tests, ≥ 32 caractères | Secret HMAC du JWT |
 | `CRM_PROVIDER` | `sqlite` | `sqlite` ou `salesforce` |
 | `SALESFORCE_INSTANCE_URL` | vide | Instance REST si connecteur Salesforce |
 | `SALESFORCE_ACCESS_TOKEN` | vide | Jeton REST si connecteur Salesforce |
 
-Les tests forcent `LLM_PROVIDER=fake`, `CRM_PROVIDER=sqlite` et `TRUSTCAMPAIGN_TEST=1` (`tests/conftest.py`). Sans `JWT_SECRET`, `python -m trustcampaign serve` refuse de démarrer.
+Les tests forcent `LLM_PROVIDER=fake`, `CRM_PROVIDER=sqlite` et `TRUSTCAMPAIGN_TEST=1` (`tests/conftest.py`). Hors tests, `JWT_SECRET` doit faire au moins 32 caractères : sinon `python -m trustcampaign serve` refuse de démarrer.
 
 Si `LLM_PROVIDER=real` et que l'appel échoue, `FakeLLMClient` prend le relais (`mock-fallback`). Sans `CRM_PROVIDER`, Salesforce n'est utilisé que si l'URL et le jeton sont tous les deux renseignés.
 
@@ -174,14 +180,14 @@ Python **3.10** ou plus récent (`requires-python` dans `pyproject.toml`).
 ```powershell
 python -m pip install -e ".[dev]"
 Copy-Item .env.example .env
-# Renseigner JWT_SECRET dans .env (hors tests).
+# Renseigner JWT_SECRET dans .env (≥ 32 caractères, hors tests).
 ```
 
 Sans installation éditable, préfixer chaque commande Python du projet par `$env:PYTHONPATH = "src"`.
 
 ### Tests
 
-Dernière exécution (cette session) : **98 passed** en 72,68 s.
+Dernière exécution (cette session) : **119 passed** en 52,73 s.
 
 ```powershell
 python -m pytest -q
@@ -251,7 +257,7 @@ Tous les chiffres ci-dessous ont été produits dans cette session. Les relancer
 
 | Mesure | Valeur | Commande |
 | --- | --- | --- |
-| Tests | 98 passed | `python -m pytest -q` |
+| Tests | 119 passed en 52,73 s | `python -m pytest -q` |
 | Briefs d'éval. filtre | 120 (30 allow, 30 review, 60 block) | `python -m trustcampaign eval` |
 | Filtre : exactitude / F1 macro | 1.000 / 1.000 | idem |
 | Intents | 140 lignes (train 60, test 40) | `python -m trustcampaign eval-intent` |
@@ -267,7 +273,7 @@ Tous les chiffres ci-dessous ont été produits dans cette session. Les relancer
 | Politique modèle (test) | 49 envois, 27 réponses, 55,1 % | `python -m trustcampaign recommend` |
 | vs écrire à tous | 395 envois en moins, taux × 3,9 | idem |
 | vs segment fidèles | 75 envois en moins | idem |
-| Campagnes bloquées (démo SQL) | 3 campagnes, 0 message parti | idem |
+| Campagnes bloquées (démo SQL) | 1 campagne, 0 message parti | idem |
 | Contacts / campagnes d'exemple | 16 contacts (4 sans consentement), 8 campagnes | `$env:PYTHONPATH='src'; python -c "from trustcampaign.infra.store import _CONTACTS, _CAMPAIGNS; print(len(_CONTACTS), sum(1 for c in _CONTACTS if c[4]==0), len(_CAMPAIGNS))"` |
 
 Segments RFM Kaggle (`python -m trustcampaign customers`) : Clients fidèles 489 (28,4 %), Clients réguliers 485 (16,9 %), Inactifs à réactiver 511 (10,8 %), Prospects à convertir 728 (7,8 %).
@@ -295,6 +301,14 @@ Segments d'exemple du CRM local : `Prospects chauds`, `Clients fidèles`, `Inact
 ## Salesforce et Agentforce
 
 Les 5 actions (`generate_campaign`, `scan_content`, `campaign_performance`, `audience_eligibility`, `run_targeted_campaign`) passent par `CRMConnector`. Aucun module n'appelle Salesforce directement (`python -m pytest tests/test_layers.py tests/test_connectors.py -q`).
+
+Avec `CRM_PROVIDER=salesforce` (+ `SALESFORCE_INSTANCE_URL` et `SALESFORCE_ACCESS_TOKEN`) :
+- `GET /v1/contacts` et `GET /v1/contacts/{id}` lisent Salesforce ;
+- le ciblage (`run_targeted_campaign` / `runtime.list_contacts`) utilise le même connecteur ;
+- le dashboard affiche `crm_source` et aligne `contacts_count` sur Salesforce ;
+- après Approuver, `POST /v1/crm/push-approved` crée une **Task** Salesforce par contact (validation humaine obligatoire, pas d'e-mail automatique).
+
+Prérequis org : champ Contact `Trust_Segment__c` et e-mail renseigné (éligibilité = e-mail non vide ; `HasOptedOutOfEmail` non requis).
 
 Catalogue : `python -m trustcampaign catalog`. Dans Agentforce, déclarer une action HTTP vers `POST /v1/agentforce/invoke` avec un Bearer JWT.
 

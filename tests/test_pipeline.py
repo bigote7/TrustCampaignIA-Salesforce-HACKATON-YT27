@@ -187,9 +187,39 @@ class PipelineTests(IsolatedStore):
         self.assertEqual(safe.audience["eligible"], target["selected_count"])
         self.assertEqual(unsafe.audience["eligible"], target["selected_count"])
         stored = {row["campaign_id"]: row for row in Database().performance(DEFAULT_TENANT)}
-        self.assertEqual(stored["TC-RUN-OK"]["sends"], target["selected_count"])
-        self.assertEqual(stored["TC-RUN-BLOCK"]["sends"], 0)
-        self.assertEqual(stored["TC-RUN-BLOCK"]["delivered"], 0)
+        self.assertRegex(safe.campaign_id, r"^TC-RUN-OK-\d{8}T\d{6}\d+$")
+        self.assertRegex(unsafe.campaign_id, r"^TC-RUN-BLOCK-\d{8}T\d{6}\d+$")
+        self.assertEqual(stored[safe.campaign_id]["sends"], target["selected_count"])
+        self.assertEqual(stored[unsafe.campaign_id]["sends"], 0)
+        self.assertEqual(stored[unsafe.campaign_id]["delivered"], 0)
+
+    def test_targeted_run_ids_are_timestamped_and_unique(self) -> None:
+        fake = {
+            "audience": 10,
+            "selected_count": 3,
+            "hits": 1,
+            "rate": 0.33,
+            "threshold": 0.5,
+            "mix": {"Clients fidèles": 3},
+            "dominant_segment": "Clients fidèles",
+            "source": "kaggle-model",
+        }
+        from unittest.mock import patch
+
+        with patch("trustcampaign.core.targeting.target_tenant", return_value=fake):
+            first = run_targeted()
+            second = run_targeted()
+        ids = [
+            first["campaigns"]["recommended"].campaign_id,
+            first["campaigns"]["blocked"].campaign_id,
+            second["campaigns"]["recommended"].campaign_id,
+            second["campaigns"]["blocked"].campaign_id,
+        ]
+        self.assertEqual(len(set(ids)), 4)
+        stored = {row["campaign_id"] for row in Database().performance(DEFAULT_TENANT)}
+        for campaign_id in ids:
+            self.assertRegex(campaign_id, r"^TC-RUN-(OK|BLOCK)-\d{8}T\d{6}\d+$")
+            self.assertIn(campaign_id, stored)
 
     def test_sms_stays_within_limit_and_mentions_stop(self) -> None:
         brief = "Partager un guide pratique et pédagogique. " + ("conseil utile " * 40)

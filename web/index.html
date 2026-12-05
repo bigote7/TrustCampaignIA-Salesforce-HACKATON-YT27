@@ -4,38 +4,38 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TrustCampaign AI — Cockpit</title>
-  <link rel="stylesheet" href="/css/tokens.css">
-  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/tokens.css?v=20261204b">
+  <link rel="stylesheet" href="/css/components.css?v=20261204b">
 </head>
 <body>
   <a class="skip-link" href="#view">Aller au contenu</a>
 
   <div id="login-screen">
+    <section class="card" aria-labelledby="login-title">
+      <h2 id="login-title">Connexion</h2>
+      <p class="hint">Compte démo prêt : <strong>admin@trustcampaign.local</strong> / <strong>AdminDemo2027!</strong></p>
+      <form id="login-form" novalidate autocomplete="off">
+        <label for="login-email">E-mail</label>
+        <input id="login-email" type="email" name="tc-email" autocomplete="off" spellcheck="false" value="admin@trustcampaign.local">
+        <label for="login-password">Mot de passe</label>
+        <input id="login-password" type="password" name="tc-password" autocomplete="new-password" spellcheck="false" value="AdminDemo2027!">
+        <button type="button" class="btn" id="btn-login">Se connecter</button>
+      </form>
+      <div class="out" id="out-login" aria-live="polite"></div>
+    </section>
     <section class="card" aria-labelledby="register-title">
       <h2 id="register-title">Créer mon espace</h2>
-      <p class="hint">Organisation, e-mail et mot de passe. Vous êtes ensuite connecté automatiquement.</p>
+      <p class="hint">Uniquement si vous voulez un autre compte. Sinon utilisez Connexion ci-dessus.</p>
       <form id="register-form">
         <label for="register-org">Organisation</label>
         <input id="register-org" type="text" name="organization" autocomplete="organization" required>
         <label for="register-email">E-mail</label>
-        <input id="register-email" type="email" autocomplete="username" required>
+        <input id="register-email" type="email" autocomplete="off" required>
         <label for="register-password">Mot de passe</label>
         <input id="register-password" type="password" autocomplete="new-password" minlength="8" required>
-        <button type="submit" class="btn" id="btn-register">Créer mon espace</button>
+        <button type="submit" class="btn btn-secondary" id="btn-register">Créer mon espace</button>
       </form>
       <div class="out" id="out-register" aria-live="polite"></div>
-    </section>
-    <section class="card" aria-labelledby="login-title">
-      <h2 id="login-title">Connexion</h2>
-      <p class="hint">Déjà un compte ? Accédez au cockpit avec votre e-mail et votre mot de passe.</p>
-      <form id="login-form">
-        <label for="login-email">E-mail</label>
-        <input id="login-email" type="email" autocomplete="username" required>
-        <label for="login-password">Mot de passe</label>
-        <input id="login-password" type="password" autocomplete="current-password" required>
-        <button type="submit" class="btn" id="btn-login">Se connecter</button>
-      </form>
-      <div class="out" id="out-login" aria-live="polite"></div>
     </section>
   </div>
 
@@ -49,7 +49,7 @@
         </div>
         <nav class="nav" aria-label="Cockpit">
           <a href="#/dashboard" data-route="/dashboard">Tableau de bord</a>
-          <a class="admin-only" href="#/campagne" data-route="/campagne">Campagne</a>
+          <a class="admin-only" href="#/campagne/contacts" data-route="/campagne">Campagne</a>
           <a href="#/history" data-route="/history">Historique</a>
         </nav>
       </aside>
@@ -59,12 +59,17 @@
           <span id="org-name"></span>
           <span id="user-email"></span>
           <span class="role" id="user-role"></span>
+          <span class="crm-chip" id="crm-chip" hidden>Salesforce connecté</span>
         </div>
         <div class="topbar-actions">
           <button type="button" class="btn btn-secondary btn-sm" id="btn-theme" aria-label="Basculer le thème clair ou sombre">Thème</button>
           <button type="button" class="btn btn-ghost btn-sm" id="btn-logout">Déconnexion</button>
         </div>
       </header>
+      <div class="safe-strip" role="status">
+        <strong>Mode sûr : aucun envoi</strong>
+        <span>— Rien n’est envoyé sans validation humaine. Préparation uniquement · Task Salesforce après approbation.</span>
+      </div>
       <main class="main" id="view" tabindex="-1"></main>
     </div>
   </div>
@@ -111,14 +116,35 @@
   </template>
 
   <template id="view-history">
-    <section class="card wide">
-      <h2>Historique</h2>
-      <p class="hint">Campagnes préparées — zéro préparé si bloquée.</p>
-      <button type="button" class="btn btn-secondary" id="btn-hist">Actualiser</button>
-      <div class="out" id="out-hist"></div>
+    <section class="wide hist">
+      <nav class="breadcrumb" aria-label="Fil d’Ariane">
+        <a href="#/dashboard">Tableau de bord</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Historique</span>
+      </nav>
+      <div class="dash-head">
+        <div>
+          <h2>Historique</h2>
+          <p class="hint">Brouillons approuvés et campagnes préparées.</p>
+        </div>
+        <div class="welcome-actions">
+          <a class="btn" href="#/campagne/contacts">Nouvelle campagne</a>
+          <a class="btn btn-secondary" href="#/dashboard">Retour au tableau de bord</a>
+          <button type="button" class="btn btn-secondary" id="btn-hist">Actualiser</button>
+        </div>
+      </div>
+      <div class="hist-toolbar">
+        <div id="hist-filters" class="hist-filters" role="group" aria-label="Filtres de l’historique"></div>
+        <p id="hist-legend" class="hist-legend" aria-label="Légende"></p>
+      </div>
+      <div id="out-hist" class="hist-list" aria-live="polite"></div>
+      <div id="hist-more-wrap" class="welcome-actions" hidden>
+        <button type="button" class="btn btn-secondary" id="btn-hist-more">Voir plus</button>
+      </div>
+      <aside id="hist-detail" class="hist-detail" hidden aria-label="Détail"></aside>
     </section>
   </template>
 
-  <script type="module" src="/js/app.js"></script>
+  <script type="module" src="/js/app.js?v=20261204b"></script>
 </body>
 </html>

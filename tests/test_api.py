@@ -96,7 +96,9 @@ class ApiTests(unittest.TestCase):
         html = response.text
         self.assertIn("TrustCampaign AI", html)
         self.assertIn("Connexion", html)
+        self.assertIn("Créer mon espace", html)
         self.assertIn("login-email", html)
+        self.assertIn("register-form", html)
         self.assertIn("Déconnexion", html)
         css = self.client.get("/css/tokens.css")
         components = self.client.get("/css/components.css")
@@ -108,14 +110,11 @@ class ApiTests(unittest.TestCase):
             "/js/auth.js",
             "/js/router.js",
             "/js/ui.js",
+            "/js/trace.js",
             "/js/charts.js",
             "/js/views/dashboard.js",
-            "/js/views/scan.js",
-            "/js/views/campaigns.js",
-            "/js/views/campaign_new.js",
-            "/js/views/targeting.js",
+            "/js/views/flow.js",
             "/js/views/history.js",
-            "/js/views/contacts.js",
             "/js/views/imports.js",
         ]
         js_parts = []
@@ -132,7 +131,7 @@ class ApiTests(unittest.TestCase):
         self.assertIn("/v1/agentforce/invoke", bundle)
         self.assertIn("Importer", bundle)
         self.assertIn("import-file", bundle)
-        self.assertIn("POST /imports", bundle)
+        self.assertIn("/imports", bundle)
         self.assertIn("modele_contacts.csv", bundle)
         self.assertIn("td.textContent", bundle)
         self.assertIn("CSV_TEMPLATE", bundle)
@@ -141,7 +140,7 @@ class ApiTests(unittest.TestCase):
         self.assertIn("role-member", bundle)
         self.assertIn("currentRole", bundle)
         self.assertIn("#/dashboard", bundle)
-        self.assertIn("#/contacts", bundle)
+        self.assertIn("#/campagne", bundle)
 
     def test_two_tenants_are_isolated_end_to_end(self) -> None:
         alpha, headers_a = self._auth("alice@alpha.test", "Alpha")
@@ -210,6 +209,53 @@ class ApiTests(unittest.TestCase):
             {item["campaign_name"] for item in spoof_post.json()["campaigns"]},
             {"Campagne Alpha"},
         )
+
+    def test_contacts_and_dashboard_use_salesforce_connector(self) -> None:
+        from unittest.mock import patch
+
+        from trustcampaign.core import runtime
+        from trustcampaign.infra.connectors import CRMConnector
+
+        class StubSF(CRMConnector):
+            source = "salesforce"
+
+            def list_contacts(self, tenant_id: str) -> list[dict]:
+                return [
+                    {
+                        "contact_id": "003SF1",
+                        "full_name": "Sam Salesforce",
+                        "email": "sam@sf.test",
+                        "segment": "Clients fidèles",
+                        "marketing_consent": True,
+                        "tenant_id": tenant_id,
+                        "salesforce_id": "003SF1",
+                    }
+                ]
+
+            def get_contact(self, tenant_id: str, id: str) -> dict | None:
+                return next((item for item in self.list_contacts(tenant_id) if item["contact_id"] == id), None)
+
+            def log_action(self, tenant_id: str, action: str | dict) -> None:
+                return None
+
+        _, headers = self._auth("sf@demo.test", "SF Org")
+        stub = StubSF()
+        with patch("trustcampaign.infra.wiring.get_crm_connector", return_value=stub):
+            with patch("trustcampaign.infra.connectors.urlopen") as blocked:
+                listed = self.client.get("/v1/contacts", headers=headers)
+                one = self.client.get("/v1/contacts/003SF1", headers=headers)
+                dash = self.client.get("/dashboard", headers=headers)
+                blocked.assert_not_called()
+        runtime.crm_connector = stub
+        self.assertEqual(listed.status_code, 200, listed.text)
+        body = listed.json()
+        self.assertEqual(body["source"], "salesforce")
+        self.assertEqual([item["email"] for item in body["contacts"]], ["sam@sf.test"])
+        self.assertEqual(one.status_code, 200)
+        self.assertEqual(one.json()["full_name"], "Sam Salesforce")
+        self.assertEqual(dash.status_code, 200)
+        self.assertEqual(dash.json()["crm_source"], "salesforce")
+        self.assertEqual(dash.json()["contacts_count"], 1)
 
 
 if __name__ == "__main__":

@@ -1,11 +1,11 @@
-const STATUS = { approved: "approuvée", needs_review: "à relire", blocked: "bloquée" };
+const STATUS = { approved: "Approuvé", needs_review: "À relire", blocked: "Bloqué" };
 const THEME_KEY = "theme";
 
 export function applyStoredTheme() {
   const stored = sessionStorage.getItem(THEME_KEY);
-  if (stored === "light" || stored === "dark") {
-    document.documentElement.setAttribute("data-theme", stored);
-  }
+  // Stitch / Kickoff : thème clair par défaut (or + bandeau Mode sûr).
+  const theme = stored === "dark" || stored === "light" ? stored : "light";
+  document.documentElement.setAttribute("data-theme", theme);
 }
 
 export function toggleTheme() {
@@ -18,11 +18,38 @@ export function toggleTheme() {
 }
 
 export function statusBadge(status) {
-  const label = STATUS[status] || status || "";
+  const code = normalizeStatus(status);
+  const label = STATUS[code] || status || "";
   const span = document.createElement("span");
-  span.className = "badge " + (status || "");
+  span.className = "badge " + (code || "");
   span.textContent = label;
   return span;
+}
+
+export function normalizeStatus(status) {
+  const raw = String(status || "").toLowerCase();
+  if (raw === "approved" || raw === "ok" || raw === "ready") return "approved";
+  if (raw === "needs_review" || raw === "warn" || raw === "draft") return "needs_review";
+  if (raw === "blocked" || raw === "block" || raw === "failed") return "blocked";
+  return raw;
+}
+
+export function oneLine(text) {
+  return String(text || "").replace(/\s+/g, " ").trim();
+}
+
+export function oneLineError(message, fix) {
+  const base = oneLine(message) || "Erreur";
+  return fix ? base + " — " + oneLine(fix) : base;
+}
+
+export function nextStepButton(onClick, label) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn";
+  button.textContent = label || "Étape suivante →";
+  button.addEventListener("click", onClick);
+  return button;
 }
 
 export function setText(id, text, cls) {
@@ -72,6 +99,51 @@ export function emptyState(title, detail) {
     p.textContent = detail;
     wrap.append(p);
   }
+  return wrap;
+}
+
+export function emptyActions(...nodes) {
+  const row = document.createElement("div");
+  row.className = "welcome-actions";
+  nodes.filter(Boolean).forEach((node) => row.append(node));
+  return row;
+}
+
+export function feedbackBlock({ message, status, onNext, nextLabel, error, fix }) {
+  const wrap = document.createElement("div");
+  wrap.className = "feedback";
+  if (error) {
+    const line = document.createElement("p");
+    line.className = "feedback-error";
+    line.textContent = oneLineError(error, fix);
+    wrap.append(line);
+    return wrap;
+  }
+  const row = document.createElement("div");
+  row.className = "feedback-row";
+  if (message) {
+    const line = document.createElement("p");
+    line.className = "feedback-message";
+    line.textContent = oneLine(message);
+    row.append(line);
+  }
+  if (status) row.append(statusBadge(status));
+  wrap.append(row);
+  if (typeof onNext === "function") {
+    wrap.append(emptyActions(nextStepButton(onNext, nextLabel)));
+  }
+  return wrap;
+}
+
+export function errorState(title, detail, onRetry) {
+  const wrap = emptyState(title, detail);
+  if (typeof onRetry !== "function") return wrap;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn btn-secondary";
+  button.textContent = "Réessayer";
+  button.addEventListener("click", onRetry);
+  wrap.append(button);
   return wrap;
 }
 
@@ -181,7 +253,7 @@ export function toast(message, kind) {
   if (!stack) return;
   const node = document.createElement("div");
   node.className = "toast" + (kind === "error" ? " error" : "");
-  node.textContent = message;
+  node.textContent = oneLine(message);
   stack.append(node);
   window.setTimeout(() => node.remove(), 4000);
 }

@@ -5,20 +5,25 @@ import { render as renderFlow } from "./views/flow.js";
 import { render as renderHistory } from "./views/history.js";
 
 const ALIASES = {
-  "/scan": "/campagne",
-  "/campaigns": "/campagne",
-  "/campaigns/new": "/campagne",
-  "/targeting": "/campagne",
-  "/contacts": "/campagne",
-  "/imports": "/campagne",
+  "/scan": "/campagne/contacts",
+  "/campaigns": "/campagne/contacts",
+  "/campaigns/new": "/campagne/contacts",
+  "/targeting": "/campagne/contacts",
+  "/contacts": "/campagne/contacts",
+  "/imports": "/campagne/contacts",
 };
 
 const routes = {
   "/login": { public: true },
   "/dashboard": { render: renderDashboard },
   "/campagne": { render: renderFlow },
+  "/campagne/contacts": { render: renderFlow },
+  "/campagne/cibler": { render: renderFlow },
+  "/campagne/valider": { render: renderFlow },
   "/history": { render: renderHistory },
 };
+
+let lastKey = "";
 
 function currentPath() {
   const raw = (location.hash || "").replace(/^#/, "");
@@ -27,7 +32,9 @@ function currentPath() {
 }
 
 function resolveRoute(path) {
-  if (path === "/campagne" || path.startsWith("/campagne/")) {
+  const lower = String(path || "").toLowerCase();
+  // Toute URL /campagne… reste dans le parcours (jamais de chute vers le dashboard).
+  if (lower === "/campagne" || lower.startsWith("/campagne/")) {
     return { nav: "/campagne", render: renderFlow };
   }
   if (routes[path]) {
@@ -38,7 +45,26 @@ function resolveRoute(path) {
 
 export function startRouter() {
   window.addEventListener("hashchange", sync);
+  document.querySelectorAll(".nav a[href^='#']").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      const href = link.getAttribute("href") || "";
+      if (!href) return;
+      event.preventDefault();
+      go(href, true);
+    });
+  });
   sync();
+}
+
+/** Navigation cockpit : un second clic sur la même entrée relance l'écran. */
+export function go(hash, force) {
+  const target = hash.charAt(0) === "#" ? hash : "#" + hash;
+  if (force) lastKey = "";
+  if (location.hash === target) {
+    sync();
+    return;
+  }
+  location.hash = target;
 }
 
 function sync() {
@@ -61,15 +87,27 @@ function sync() {
   showAppScreen();
   const resolved = resolveRoute(path);
   if (!resolved || !resolved.render) {
-    location.hash = "#/dashboard";
+    const lower = String(path || "").toLowerCase();
+    const target =
+      lower.indexOf("campagne") >= 0 || lower === "/contacts" || lower.indexOf("contact") >= 0
+        ? "#/campagne/contacts"
+        : "#/dashboard";
+    if (location.hash !== target) {
+      location.hash = target;
+      return;
+    }
     markNav("/dashboard");
-    const view = document.getElementById("view");
-    routes["/dashboard"].render(view);
-    view.focus({ preventScroll: true });
+    paintView("/dashboard", routes["/dashboard"].render);
     return;
   }
   markNav(resolved.nav);
+  paintView(path, resolved.render);
+}
+
+function paintView(key, render) {
+  // Le dashboard ne doit pas se remonter en boucle ; Campagne se repeint à chaque étape.
+  if (key === lastKey && key === "/dashboard") return;
+  lastKey = key;
   const view = document.getElementById("view");
-  resolved.render(view);
-  view.focus({ preventScroll: true });
+  render(view);
 }

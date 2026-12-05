@@ -7,6 +7,7 @@ import secrets
 from datetime import datetime, timezone
 
 from trustcampaign.core import runtime
+from trustcampaign.core.fix import propose_fix
 from trustcampaign.core.guard import check
 from trustcampaign.core.models import (
     CHANNELS,
@@ -191,6 +192,15 @@ def preview_campaign(
         copy_guard = explain_guard(result.findings, result.status != "blocked")
         if brief_guard.ok:
             versions = _preview_versions(result)
+    trace = pipeline_trace(
+        text=text,
+        findings=brief_guard.findings,
+        decision=brief_guard.decision,
+        audience=audience,
+        composed=bool(versions),
+        copy_status=copy_status,
+        scan_only=False,
+    )
     return {
         "saved": False,
         "brief": text,
@@ -200,6 +210,9 @@ def preview_campaign(
         "audience": audience,
         "versions": versions,
         "status": copy_status,
+        "steps": trace["steps"],
+        "verdict": trace["verdict"],
+        "suggestion": propose_fix(text, brief_guard.findings),
     }
 
 
@@ -218,10 +231,12 @@ def _audience_preview(segment: str) -> dict:
     threshold = (snapshot or {}).get("threshold")
     mean = (snapshot or {}).get("predicted_rate")
     why = _why_contacts(snapshot, resolved, segment)
+    pool = int((snapshot or {}).get("audience") or resolved.get("total") or 0)
     return {
         "segment": resolved.get("segment") or segment,
         "total": int(resolved.get("total") or 0),
         "eligible": int(resolved.get("eligible") or 0),
+        "pool": pool,
         "selected_count": selected,
         "mean_probability": None if mean is None else float(mean),
         "threshold": None if threshold is None else float(threshold),
@@ -257,6 +272,169 @@ def _why_contacts(snapshot: dict | None, resolved: dict, segment: str) -> str:
             "Importez un fichier ou lancez un ciblage pour voir qui serait retenu."
         )
     return "Indiquez un segment pour voir qui recevrait le message."
+
+
+_STEP_MARK = {
+    "ok": ("✓", "OK"),
+    "warn": ("⚠", "À relire"),
+    "block": ("✕", "Bloqué"),
+}
+_VERDICT_HEADLINE = {
+    "ok": "Prêt à valider",
+    "warn": "À relire",
+    "block": "Bloqué : rien ne sera envoyé",
+}
+
+
+def scan_with_steps(text: str) -> dict:
+    """Contrôle un texte et expose le fil d'étapes, sans rédiger."""
+    result = check(text)
+    audience = _audience_preview("")
+    trace = pipeline_trace(
+        text=text,
+        findings=result.findings,
+        decision=result.decision,
+        audience=audience,
+        composed=False,
+        copy_status=None,
+        scan_only=True,
+    )
+    payload = result.to_dict()
+    payload["steps"] = trace["steps"]
+    payload["verdict"] = trace["verdict"]
+    payload["audience"] = audience
+    payload["suggestion"] = propose_fix(text, result.findings)
+    return payload
+
+
+def pipeline_trace(
+    *,
+    text: str,
+    findings: list,
+    decision: str,
+    audience: dict | None = None,
+    composed: bool = False,
+    copy_status: str | None = None,
+    scan_only: bool = False,
+) -> dict:
+    """Fil vertical : brief → filtre → audience → rédaction → verdict."""
+    from trustcampaign.core.guard import explain_guard
+
+    audience = audience or {}
+    explained = explain_guard(list(findings or []), decision != "block")
+    if decision == "block":
+        tone = "block"
+    elif decision == "review":
+        tone = "warn"
+    else:
+        tone = "ok"
+    hits = [item["label"] for item in explained["badges"] if item.get("hit")]
+    hit_text = ", ".join(hits) if hits else ""
+
+    brief_ok = bool((text or "").strip())
+    selected = int(audience.get("selected_count") or 0)
+    pool = int(audience.get("pool") or audience.get("total") or 0)
+    why = str(audience.get("why") or "").strip()
+
+    if decision == "block":
+        filter_sentence = (
+            f"Le filtre a bloqué le texte ({hit_text})."
+            if hit_text
+            else "Le filtre a bloqué le texte."
+        )
+        filter_tone = "block"
+    elif decision == "review":
+        filter_sentence = (
+            f"Le filtre demande une relecture ({hit_text})."
+            if hit_text
+            else "Le filtre demande une relecture."
+        )
+        filter_tone = "warn"
+    else:
+        filter_sentence = (
+            "Aucun signal d'injection, de donnée personnelle ou de promesse interdite."
+        )
+        filter_tone = "ok"
+
+    audience_core = f"{selected} retenus sur {pool}"
+    if scan_only:
+        audience_sentence = (
+            f"{audience_core}. Ce contrôle ne choisit pas encore de destinataires."
+        )
+        audience_tone = "ok"
+    elif decision == "block":
+        audience_sentence = (
+            f"{audience_core} : ils ne recevront rien tant que le brief est bloqué."
+        )
+        if why:
+            audience_sentence = f"{audience_sentence} {why}"
+        audience_tone = "ok" if pool or selected else "warn"
+    else:
+        audience_sentence = f"{audience_core}. {why}".strip() if why else audience_core
+        audience_tone = "ok" if pool or selected else "warn"
+
+    if scan_only:
+        copy_tone = "ok"
+        copy_sentence = "Aucune rédaction : ce contrôle ne produit pas de message."
+    elif decision == "block":
+        copy_tone = "block"
+        copy_sentence = "Aucune rédaction : le filtre a arrêté le brief avant le rédacteur."
+    elif not composed:
+        copy_tone = "warn"
+        copy_sentence = "La rédaction n'a pas encore été lancée."
+    elif copy_status == "blocked":
+        copy_tone = "block"
+        copy_sentence = "Le message produit a été bloqué. Rien ne sera envoyé."
+    elif copy_status == "needs_review":
+        copy_tone = "warn"
+        copy_sentence = "Un message a été préparé (non envoyé) et demande une relecture."
+    else:
+        copy_tone = "ok"
+        copy_sentence = "Un message a été préparé. Il n'est pas envoyé."
+
+    reason = (explained.get("reasons") or [None])[0]
+    if not reason:
+        if tone == "ok":
+            reason = "Aucun signal bloquant : vous pouvez continuer. Rien n'est envoyé."
+        elif tone == "warn":
+            reason = "Une relecture humaine est nécessaire avant de continuer."
+        else:
+            reason = "Le filtre a arrêté le brief. Rien ne sera envoyé."
+
+    steps = [
+        _trace_step(
+            "brief",
+            "Brief reçu",
+            "Le brief a été reçu et sera lu par le filtre avant toute rédaction."
+            if brief_ok
+            else "Aucun brief n'a encore été saisi.",
+            "ok" if brief_ok else "warn",
+        ),
+        _trace_step("filter", "Filtre de sécurité", filter_sentence, filter_tone),
+        _trace_step("audience", "Audience", audience_sentence, audience_tone),
+        _trace_step("copy", "Rédaction", copy_sentence, copy_tone),
+        _trace_step("verdict", "Verdict final", _VERDICT_HEADLINE[tone], tone),
+    ]
+    return {
+        "steps": steps,
+        "verdict": {
+            "status": tone,
+            "headline": _VERDICT_HEADLINE[tone],
+            "reason": reason,
+        },
+    }
+
+
+def _trace_step(step_id: str, title: str, sentence: str, status: str) -> dict:
+    mark, label = _STEP_MARK[status]
+    return {
+        "id": step_id,
+        "title": title,
+        "sentence": sentence,
+        "status": status,
+        "mark": mark,
+        "status_label": label,
+    }
 
 
 def _preview_versions(result: CampaignResult) -> list[dict]:
@@ -324,12 +502,13 @@ def run_targeted(
         "suppressed": 0,
         "source": target.get("source") or "kaggle-model",
     }
+    ok_id, block_id = _run_campaign_ids()
     safe = generate_campaign(
         (brief or SAFE_BRIEF).strip(),
         target["dominant_segment"],
         channel,
         llm=llm or generator,
-        campaign_id="TC-RUN-OK",
+        campaign_id=ok_id,
         audience=audience,
     )
     campaigns = {"recommended": safe}
@@ -339,12 +518,17 @@ def run_targeted(
             target["dominant_segment"],
             channel,
             llm=llm or generator,
-            campaign_id="TC-RUN-BLOCK",
+            campaign_id=block_id,
             audience=audience,
         )
     report = {"target": target, "campaigns": campaigns}
     _export_run(report)
     return report
+
+
+def _run_campaign_ids(now: datetime | None = None) -> tuple[str, str]:
+    stamp = (now or datetime.now(timezone.utc)).strftime("%Y%m%dT%H%M%S%f")
+    return f"TC-RUN-OK-{stamp}", f"TC-RUN-BLOCK-{stamp}"
 
 
 def format_run_report(report: dict) -> str:
@@ -374,7 +558,9 @@ def format_run_report(report: dict) -> str:
             f"{_STATUS_FR.get(result.status, result.status)}  "
             f"risque {result.risk_score}/100"
         )
-        lines.append(f"  Envois autorisés : {authorized} sur {target['selected_count']} retenus.")
+        lines.append(
+            f"  Préparés (non envoyés) : {authorized} sur {target['selected_count']} retenus."
+        )
         if result.findings:
             for item in result.findings[:3]:
                 lines.append(f"  - [{item.severity}] {item.code} — {item.message}")

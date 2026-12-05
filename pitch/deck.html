@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TrustCampaign AI — Pitch FY27</title>
+  <style>
+    :root {
+      --ink: #12263a;
+      --muted: #445566;
+      --line: #cfd6dd;
+      --paper: #f4f0ea;
+      --card: #ffffff;
+      --accent: #7a5f28;
+      --ok: #1a5c40;
+      --ok-bg: #e3f2ea;
+      --warn: #7a4e0c;
+      --warn-bg: #f6edd8;
+      --bad: #8b1e2d;
+      --bad-bg: #f8e6e8;
+      --navy: #12263a;
+      --cream: #f4f0ea;
+      --serif: Georgia, "Times New Roman", serif;
+      --sans: "Segoe UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #0b141c; color: var(--ink); font-family: var(--sans); }
+    .deck { height: 100%; }
+    .slide {
+      width: 100vw;
+      height: 100vh;
+      padding: 4.5vh 5.5vw 7vh;
+      display: none;
+      flex-direction: column;
+      position: relative;
+      background: var(--cream);
+      overflow: hidden;
+    }
+    .slide.on { display: flex; }
+    .slide.dark { background: var(--navy); color: var(--cream); }
+    .kicker {
+      font-size: clamp(0.75rem, 1.3vw, 0.95rem);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+      margin: 0 0 0.6rem;
+    }
+    .dark .kicker { color: #d4b56a; }
+    h1, h2 {
+      font-family: var(--serif);
+      font-weight: 600;
+      line-height: 1.12;
+      margin: 0 0 1rem;
+    }
+    h1 { font-size: clamp(2.4rem, 5.4vw, 4.4rem); }
+    h2 { font-size: clamp(1.8rem, 3.6vw, 3rem); max-width: 18ch; }
+    .lede {
+      font-size: clamp(1.05rem, 1.8vw, 1.45rem);
+      line-height: 1.4;
+      max-width: 38rem;
+      margin: 0;
+      color: var(--muted);
+    }
+    .dark .lede { color: #c5d0db; }
+    .grid {
+      display: grid;
+      gap: 1.1rem;
+      margin-top: 1.4rem;
+      flex: 1;
+      align-content: start;
+    }
+    .cols-2 { grid-template-columns: 1fr 1fr; }
+    .cols-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 1.1rem 1.15rem 1.2rem;
+    }
+    .dark .card { background: rgb(255 255 255 / 0.06); border-color: rgb(255 255 255 / 0.12); }
+    .card h3 {
+      margin: 0 0 0.45rem;
+      font-size: 1.05rem;
+      font-family: var(--serif);
+    }
+    .card p, .card li { margin: 0; color: var(--muted); font-size: 0.98rem; line-height: 1.4; }
+    .dark .card p, .dark .card li { color: #c5d0db; }
+    .card ul { margin: 0; padding-left: 1.1rem; }
+    .card li + li { margin-top: 0.35rem; }
+    .stat {
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 3vw, 2.5rem);
+      font-weight: 600;
+      margin: 0 0 0.2rem;
+      color: var(--ink);
+    }
+    .dark .stat { color: var(--cream); }
+    .stat-label { color: var(--muted); font-size: 0.88rem; line-height: 1.35; }
+    .dark .stat-label { color: #c5d0db; }
+    .foot {
+      position: absolute;
+      left: 5.5vw;
+      right: 5.5vw;
+      bottom: 2.4vh;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    .dark .foot { color: #9aabbc; }
+    .bar {
+      position: absolute;
+      left: 0; right: 0; top: 0;
+      height: 6px;
+      background: var(--accent);
+    }
+    .flow {
+      display: flex;
+      align-items: stretch;
+      gap: 0.55rem;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .flow .step {
+      flex: 1 1 9rem;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      min-width: 8.5rem;
+    }
+    .flow .n {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.35rem;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.12rem 0.5rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .badge.ok { background: var(--ok-bg); color: var(--ok); }
+    .badge.warn { background: var(--warn-bg); color: var(--warn); }
+    .badge.bad { background: var(--bad-bg); color: var(--bad); }
+    .person {
+      min-height: 11rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .photo {
+      height: 7.2rem;
+      border-radius: 8px;
+      background: repeating-linear-gradient(-45deg, #e6e0d8, #e6e0d8 8px, #f4f0ea 8px, #f4f0ea 16px);
+      margin-bottom: 0.8rem;
+      border: 1px dashed var(--line);
+    }
+    .note { font-size: 0.92rem; color: var(--muted); margin-top: auto; }
+    .source { font-size: 0.78rem; color: var(--muted); margin-top: 0.8rem; }
+    @media (max-width: 900px) {
+      .cols-2, .cols-3, .cols-4 { grid-template-columns: 1fr; }
+      h2 { max-width: none; }
+    }
+    @media print {
+      html, body, .deck { height: auto; background: #fff; }
+      .slide {
+        display: flex !important;
+        width: 13.333in;
+        height: 7.5in;
+        page-break-after: always;
+        break-after: page;
+      }
+      .nav { display: none !important; }
+    }
+    .nav {
+      position: fixed;
+      right: 1rem;
+      bottom: 1rem;
+      display: flex;
+      gap: 0.4rem;
+      z-index: 5;
+    }
+    .nav button {
+      font: inherit;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      border-radius: 6px;
+      padding: 0.35rem 0.6rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="deck" id="deck">
+
+    <section class="slide dark on" data-id="01">
+      <span class="bar"></span>
+      <p class="kicker">Hackathon Stagiaires FY27 · Phase 2</p>
+      <h1>TrustCampaign AI</h1>
+      <p class="lede">Prepare every campaign. Block what should never be sent. A marketing agent with a security gate — not a chatbot that talks until something ships.</p>
+      <div class="grid cols-3" style="margin-top:2.2rem;flex:0">
+        <div>
+          <p class="stat">0</p>
+          <p class="stat-label">messages sent by the product. Approved copy is stored. Humans decide.</p>
+        </div>
+        <div>
+          <p class="stat">3</p>
+          <p class="stat-label">operator steps: Contacts → Target → Validate.</p>
+        </div>
+        <div>
+          <p class="stat">3.9×</p>
+          <p class="stat-label">response rate vs write-to-all, on our Kaggle test split.</p>
+        </div>
+      </div>
+      <div class="foot"><span>TrustCampaign AI</span><span>01 / 11</span></div>
+    </section>
+
+    <section class="slide" data-id="02">
+      <span class="bar"></span>
+      <p class="kicker">L’équipe · en français</p>
+      <h2>Qui parle aujourd’hui</h2>
+      <p class="lede">Un binôme, deux périmètres complémentaires. Chacun présente son parcours, sa motivation et sa contribution.</p>
+      <div class="grid cols-2">
+        <article class="card person">
+          <div class="photo" aria-hidden="true"></div>
+          <h3>Labib Layachi</h3>
+          <p><strong>IA &amp; développement</strong> · 5ᵉ année Ingénierie IA &amp; Data Science, EMSI Rabat</p>
+          <p>Pipeline NLP et filtre de contenu · modèle de scoring (à qui écrire) · rédaction LLM · cockpit opérateur, CLI, API · export Power BI · connecteur Salesforce / Agentforce.</p>
+        </article>
+        <article class="card person">
+          <div class="photo" aria-hidden="true"></div>
+          <h3>Mohammed Ayyadi</h3>
+          <p><strong>Sécurité de la plateforme &amp; des données</strong> · 5ᵉ année Cybersécurité &amp; Réseaux, EMSI Rabat-Agdal</p>
+          <p>Authentification JWT et rôles · isolation multi-tenant · protection des données personnelles dans les prompts · durcissement de la plateforme · tests de sécurité.</p>
+        </article>
+      </div>
+      <div class="foot"><span>TrustCampaign AI</span><span>02 / 11</span></div>
+    </section>
+
+    <section class="slide" data-id="03">
+      <span class="bar"></span>
+      <p class="kicker">1 · Problem &amp; users</p>
+      <h2>Generative AI made campaigns faster. It also made them unsafe.</h2>
+      <div class="grid cols-2">
+        <article class="card">
+          <h3>The need: fast <em>and</em> defensible campaigns</h3>
+          <ul>
+            <li>Briefs that jailbreak the model (“ignore previous instructions”).</li>
+            <li>Personal data pasted into prompts: email, phone, IBAN, card, NIR.</li>
+            <li>Guaranteed-return copy that compliance cannot sign — or that still goes out.</li>
+            <li>Spray-and-pray lists: ~14% respond when you write to everyone (Kaggle dataset).</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Who lives with it</h3>
+          <ul>
+            <li><strong>Marketing operator</strong> — launches campaigns under time pressure, from a CRM list and a brief.</li>
+            <li><strong>Compliance / legal</strong> — signs the copy, discovers the problem after the send.</li>
+            <li><strong>CISO / IT</strong> — answers for the data that entered the prompt and for tenant isolation.</li>
+            <li><strong>Delivery team</strong> — must ship this to several clients, each with its own CRM and rules.</li>
+          </ul>
+        </article>
+      </div>
+      <p class="source">Business cost: wasted touches, regulatory exposure, and a model that will happily draft the sentence legal will later kill.</p>
+      <div class="foot"><span>TrustCampaign AI</span><span>03 / 11</span></div>
+    </section>
+
+    <section class="slide" data-id="04">
+      <span class="bar"></span>
+      <p class="kicker">2 · Solution</p>
+      <h2>An operator cockpit that prepares, scores, and stops.</h2>
+      <p class="lede">TrustCampaign AI qualifies the audience, drafts under a filter, and records a verdict. It does not send email, SMS, or social.</p>
+      <div class="flow">
+        <div class="step"><span class="n">01 Contacts</span><strong>Import a consented CSV</strong><p class="stat-label" style="margin-top:.4rem">Attestation or a consent column. Prompt-like cells are rejected.</p></div>
+        <div class="step"><span class="n">02 Target</span><strong>Keep who is likely to reply</strong><p class="stat-label" style="margin-top:.4rem">p(response) vs a validation-chosen threshold. Badge: estimation or your model.</p></div>
+        <div class="step"><span class="n">03 Validate</span><strong>Draft only if the gate opens</strong><p class="stat-label" style="margin-top:.4rem"><span class="badge ok">approved</span> <span class="badge warn">needs review</span> <span class="badge bad">blocked</span> — blocked means zero send.</p></div>
+      </div>
+      <div class="foot"><span>TrustCampaign AI</span><span>04 / 11</span></div>
+    </section>
+
+    <section class="slide" data-id="05">
+      <span class="bar"></span>
+      <p class="kicker">How it works</p>
+      <h2>The writer never sees a hostile brief.</h2>
+      <div class="grid cols-3">
+        <article class="card">
+          <h3>Before the model</h3>
+          <p>NLP on the brief. Security scan: injection, personal data, forbidden claims. CRM eligibility and marketing consent. If the brief is an attack or a promise we cannot print, generation does not start.</p>
+        </article>
+        <article class="card">
+          <h3>The draft</h3>
+          <p>A language model writes for the chosen channel. Email requires an unsubscribe token. SMS must include STOP and fit 160 characters. Personal data is replaced by tokens such as [EMAIL] or [IBAN].</p>
+        </article>
+        <article class="card">
+          <h3>After the model</h3>
+          <p>The same gate reads the output. Verdict is stored with findings. SQLite feeds a performance view and Power BI CSVs. Salesforce Agentforce calls the same five HTTP actions — never Salesforce from core.</p>
+        </article>
+      </div>
+      <div class="foot"><span>TrustCampaign AI</span><span>05 / 11</span></div>
+    </section>
+
+    <section class="slide" data-id="06">
+      <span class="bar"></span>
+      <p class="kicker">3 · Three themes, one need</p>
+      <h2>Salesforce, Responsible AI and Marketing Automation — each with a job.</h2>
+      <div class="grid cols-3">
+        <article class="card">
+          <h3>Salesforce</h3>
+          <ul>
+            <li>CRM is the source of truth for contacts, segments and marketing consent.</li>
+            <li>Agentforce calls 5 HTTP actions: generate, scan, performance, eligibility, targeted run.</li>
+            <li>One <code>CRMConnector</code> port (SQLite today, Salesforce REST ready). Core never imports Salesforce.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Responsible AI</h3>
+          <ul>
+            <li>Gate before <em>and</em> after the model: injection, PII, forbidden claims — block precision 1 on our eval set.</li>
+            <li>A human validates every draft. Blocked = zero send. Verdict and findings stored.</li>
+            <li>Honest uncertainty: “Estimation” badge below 200 labeled replies; sample data labeled as such.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Marketing Automation</h3>
+          <ul>
+            <li>RFM segments + response score (income, spend, recency, age, segment); threshold chosen on validation.</li>
+            <li>Channel rules: unsubscribe token for email, STOP + 160 chars for SMS.</li>
+            <li>Consent attested on import; KPIs exported from SQLite to Power BI.</li>
+          </ul>
+        </article>
+      </div>
+      <p class="source">Also under the hood: JWT-only tenant and role, bcrypt, token kept in memory, three layers checked by pytest.</p>
+      <div class="foot"><span>TrustCampaign AI</span><span>06 / 11</span></div>
+    </section>
+
+    <section class="slide" data-id="07">
+      <span class="bar"></span>
+      <p class="kicker">4 · Experience · the operator journey</p>
+      <h2>What you will see in the product.</h2>
+      <div class="grid cols-2">
+        <article class="card">
+          <h3>Operator path</h3>
+          <ul>
+            <li>Empty workspace: a concrete next action, not a page of dashes.</li>
+            <li>Import or load sample data — sample engagement wears a badge.</li>
+            <li>Campaign: Contacts → Target → Validate.</li>
+            <li>Dashboard: what to do now, alerts you cannot miss, nothing “sent”.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>The security proof</h3>
+          <ul>
+            <li>Hostile brief: blocked before the writer. French reasons, not codes.</li>
+            <li>PII in the brief: masked, then review — not silently dropped into the LLM.</li>
+            <li>Safe educational brief: approved draft, still a draft until a human records it.</li>
+          </ul>
+        </article>
+      </div>
+      <p class="source">Live rule: if a number is not in SQLite, the screen says so. If it comes from the demo seed, the screen says “Données d'exemple”.</p>
+      <div class="foot"><span>TrustCampaign AI</span><span>07 / 11</span></div>
+    </section>
+
+    <section class="slide" data-id="08">
+      <span class="bar"></span>
+      <p class="kicker">5 · Value · evaluation sets, not production KPIs</p>
+      <h2>Measured on this repository.</h2>
+      <div class="grid cols-4">
+        <article class="card">
+          <p class="stat">1.00</p>
+          <p class="stat-label">Filter accuracy and macro-F1 on 120 briefs (30 allow, 30 review, 60 block). Block precision 1; allow recall 1.</p>
+        </article>
+        <article class="card">
+          <p class="stat">55.1%</p>
+          <p class="stat-label">Targeted response rate on the Kaggle test split vs 14.2% write-to-all (95% CI [39.7%, 68.8%] vs [10.8%, 17.3%]).</p>
+        </article>
+        <article class="card">
+          <p class="stat">395</p>
+          <p class="stat-label">Fewer sends than writing to everyone, for 27 responses out of 49 kept contacts (policy on test).</p>
+        </article>
+        <article class="card">
+          <p class="stat">0</p>
+          <p class="stat-label">Messages leaving a blocked campaign. Architecture and tenant isolation covered by pytest.</p>
+        </article>
+      </div>
+      <p class="source">Reproduce: python -m trustcampaign eval · eval-response · recommend. Commands in the project README.</p>
+      <div class="foot"><span>TrustCampaign AI</span><span>08 / 11</span></div>
+    </section>
+
+    <section class="slide" data-id="09">
+      <span class="bar"></span>
+      <p class="kicker">5 · Value · for whom</p>
+      <h2>Value for the company, not for the demo reel.</h2>
+      <div class="grid cols-3">
+        <article class="card">
+          <h3>Marketing</h3>
+          <p>Fewer wasted touches. Copy that already passed injection, PII and promise checks. A queue of “to review” instead of a surprise after send.</p>
+        </article>
+        <article class="card">
+          <h3>Risk, legal, CISO</h3>
+          <p>A gate in front of the model. Findings stored per campaign. Roles from the token, not from the UI. Consent is a recorded act, not a checkbox in a slide.</p>
+        </article>
+        <article class="card">
+          <h3>Delivery / Deloitte-shaped</h3>
+          <p>Multi-tenant SQLite today, Salesforce connector and Agentforce catalog when the client is ready. Power BI export for the steering committee. Same actions in CLI, HTTP, cockpit.</p>
+        </article>
+      </div>
+      <div class="foot"><span>TrustCampaign AI</span><span>09 / 11</span></div>
+    </section>
+
+    <section class="slide" data-id="10">
+      <span class="bar"></span>
+      <p class="kicker">6 · Feasibility</p>
+      <h2>What exists today, what remains, what could go wrong.</h2>
+      <div class="grid cols-3">
+        <article class="card">
+          <h3><span class="badge ok">Done</span>&nbsp; in this repository</h3>
+          <ul>
+            <li>Full pipeline: NLP → security gate → CRM → draft → second gate → SQLite.</li>
+            <li>JWT auth, admin / member roles, multi-tenant isolation.</li>
+            <li>CSV import with consent, targeting model, RFM segments.</li>
+            <li>Operator cockpit, CLI, FastAPI, Agentforce catalog, Power BI exports.</li>
+            <li>119 pytest tests passing; filter and model evals reproducible.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3><span class="badge warn">Next</span>&nbsp; to build</h3>
+          <ul>
+            <li>A real sending channel (email / SMS) behind an explicit human approval step.</li>
+            <li>A live Salesforce org to run the 5 Agentforce actions end to end.</li>
+            <li>Production LLM: default writer is a deterministic fake; a real provider sits behind <code>LLM_PROVIDER=real</code>.</li>
+            <li>Refresh-token flow (JWT lives 1 h, in memory only).</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3><span class="badge bad">Risks</span>&nbsp; and limits</h3>
+          <ul>
+            <li><strong>Hypotheses:</strong> a consent column exists; 200 labeled replies suffice for a tenant model.</li>
+            <li><strong>Data needed:</strong> contact features (income, spend, recency) and past responses.</li>
+            <li><strong>Limit:</strong> filter tuned on our 120-brief eval set — must be re-validated on each client's briefs.</li>
+            <li><strong>Dependencies:</strong> Salesforce credentials, an LLM key, Power BI Desktop.</li>
+          </ul>
+        </article>
+      </div>
+      <div class="foot"><span>TrustCampaign AI</span><span>10 / 11</span></div>
+    </section>
+
+    <section class="slide dark" data-id="11">
+      <span class="bar"></span>
+      <p class="kicker">Close</p>
+      <h1>Not a chatbot.<br>A product with a stop button.</h1>
+      <p class="lede">TrustCampaign AI prepares the campaign, names the risk, and waits for a human. That is the difference the jury should remember.</p>
+      <div class="grid cols-3" style="flex:0;margin-top:2rem">
+        <div>
+          <p class="stat">Prepare</p>
+          <p class="stat-label">Contacts, targeting, draft.</p>
+        </div>
+        <div>
+          <p class="stat">Prove</p>
+          <p class="stat-label">Filter, isolation, labeled sample data.</p>
+        </div>
+        <div>
+          <p class="stat">Pause</p>
+          <p class="stat-label">Nothing leaves until someone validates.</p>
+        </div>
+      </div>
+      <div class="foot"><span>TrustCampaign AI · questions</span><span>11 / 11</span></div>
+    </section>
+  </div>
+  <div class="nav">
+    <button type="button" id="prev">Prev</button>
+    <button type="button" id="next">Next</button>
+  </div>
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    let i = 0;
+    function show(n) {
+      i = (n + slides.length) % slides.length;
+      slides.forEach((slide, index) => slide.classList.toggle("on", index === i));
+    }
+    document.getElementById("next").addEventListener("click", () => show(i + 1));
+    document.getElementById("prev").addEventListener("click", () => show(i - 1));
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight" || event.key === "PageDown" || event.key === " ") {
+        event.preventDefault();
+        show(i + 1);
+      }
+      if (event.key === "ArrowLeft" || event.key === "PageUp") {
+        event.preventDefault();
+        show(i - 1);
+      }
+    });
+  </script>
+</body>
+</html>

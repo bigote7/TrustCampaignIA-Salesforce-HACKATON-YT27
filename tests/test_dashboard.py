@@ -56,6 +56,13 @@ class DashboardApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         body = response.json()
         self.assertEqual(body["contacts_count"], 0)
+        self.assertTrue(body["is_empty"])
+        self.assertEqual(body["targeting"]["badge"], "estimation")
+        self.assertEqual(body["targeting"]["badge_label"], "Estimation, modèle de démonstration")
+        self.assertEqual(body["prepared_sends"], 0)
+        self.assertEqual(body["delivered"], 0)
+        self.assertEqual(body["opens"], 0)
+        self.assertEqual(body["clicks"], 0)
         self.assertEqual(body["imports_recent"], [])
         self.assertEqual(body["campaigns_by_status"], {"approved": 0, "needs_review": 0, "blocked": 0})
         self.assertIsNone(body["response"]["predicted"])
@@ -66,6 +73,19 @@ class DashboardApiTests(unittest.TestCase):
         self.assertEqual(len(body["alerts_by_day"]), 30)
         self.assertTrue(all(item["count"] == 0 for item in body["alerts_by_day"]))
         self.assertEqual(body["activity"], [])
+        self.assertEqual(body["alerts_by_kind"], {
+            "injection": 0,
+            "pii": 0,
+            "promises": 0,
+            "other": 0,
+            "total": 0,
+        })
+        self.assertEqual(body["todo"]["items"], [])
+        self.assertIn("Rien à traiter", body["todo"]["idle"])
+        self.assertNotIn("todo_counts", body)
+        self.assertFalse(body["engagement_is_sample"])
+        self.assertFalse(body["observed_is_sample"])
+        self.assertFalse(body["is_demo_workspace"])
 
     def test_dashboard_is_isolated_between_tenants(self) -> None:
         alpha, headers_a = self._auth("alice@dash.test", "Alpha")
@@ -150,6 +170,15 @@ class DashboardApiTests(unittest.TestCase):
         names_a = {item["title"] for item in body_a["activity"] if item["kind"] == "campaign"}
         self.assertIn("Campagne Alpha", names_a)
         self.assertNotIn("Campagne Beta", names_a)
+        self.assertLessEqual(len(body_a["activity"]), 5)
+        ids_a = {item["id"] for item in body_a["todo"]["items"]}
+        ids_b = {item["id"] for item in body_b["todo"]["items"]}
+        self.assertNotIn("review", ids_a)
+        self.assertIn("review", ids_b)
+        self.assertIn("alerts", ids_a)
+        self.assertEqual(body_a["alerts_by_kind"]["injection"], 1)
+        self.assertEqual(body_a["alerts_by_kind"]["promises"], 1)
+        self.assertEqual(body_b["alerts_by_kind"]["other"], 1)
 
         spoof = self.client.get("/dashboard", headers=headers_a, params={"tenant_id": tenant_b})
         self.assertEqual(spoof.json()["contacts_count"], 2)
@@ -265,6 +294,102 @@ class DashboardApiTests(unittest.TestCase):
                 "source": "tenant-model",
             },
         )
+
+
+class DashboardSampleFlagTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.tmp = TemporaryDirectory()
+        self.previous = os.environ.get("TRUSTCAMPAIGN_HOME")
+        os.environ["TRUSTCAMPAIGN_HOME"] = self.tmp.name
+        os.environ["LLM_PROVIDER"] = "fake"
+        os.environ["CRM_PROVIDER"] = "sqlite"
+        os.environ["JWT_SECRET"] = "test-jwt-secret-not-for-production-use"
+        os.environ["TRUSTCAMPAIGN_TEST"] = "1"
+        configure()
+        self.client = TestClient(create_app())
+
+    def tearDown(self) -> None:
+        if self.previous is None:
+            os.environ.pop("TRUSTCAMPAIGN_HOME", None)
+        else:
+            os.environ["TRUSTCAMPAIGN_HOME"] = self.previous
+        self.tmp.cleanup()
+
+    def _auth(self, email: str, tenant_name: str) -> tuple[dict, dict]:
+        created = self.client.post(
+            "/auth/register",
+            json={"email": email, "password": "s3cret-ok", "tenant_name": tenant_name},
+        )
+        self.assertEqual(created.status_code, 200, created.text)
+        login = self.client.post("/auth/login", json={"email": email, "password": "s3cret-ok"})
+        self.assertEqual(login.status_code, 200, login.text)
+        return created.json(), {"Authorization": f"Bearer {login.json()['access_token']}"}
+
+    def test_sample_flags_after_demo_load(self) -> None:
+        _, headers = self._auth("demo@sample.test", "Demo")
+        loaded = self.client.post("/demo/load", headers=headers)
+        self.assertEqual(loaded.status_code, 200, loaded.text)
+        body = self.client.get("/dashboard", headers=headers).json()
+        self.assertTrue(body["engagement_is_sample"])
+        self.assertTrue(body["is_demo_workspace"])
+        self.assertFalse(body["observed_is_sample"])
+        self.assertGreater(body["delivered"], 0)
+
+    def test_sample_flags_absent_for_own_data(self) -> None:
+        own, headers = self._auth("own@sample.test", "Propre")
+        DashboardApiTests()._seed_alpha(Database(), own["tenant_id"])
+        body = self.client.get("/dashboard", headers=headers).json()
+        self.assertFalse(body["engagement_is_sample"])
+        self.assertFalse(body["observed_is_sample"])
+        self.assertFalse(body["is_demo_workspace"])
+
+    def test_sample_flags_isolated_between_tenants(self) -> None:
+        demo, headers_demo = self._auth("a@sample.test", "Alpha")
+        own, headers_own = self._auth("b@sample.test", "Beta")
+        self.assertEqual(self.client.post("/demo/load", headers=headers_demo).status_code, 200)
+        DashboardApiTests()._seed_alpha(Database(), own["tenant_id"])
+        body_demo = self.client.get("/dashboard", headers=headers_demo).json()
+        body_own = self.client.get("/dashboard", headers=headers_own).json()
+        self.assertTrue(body_demo["engagement_is_sample"])
+        self.assertTrue(body_demo["is_demo_workspace"])
+        self.assertFalse(body_own["engagement_is_sample"])
+        self.assertFalse(body_own["is_demo_workspace"])
+        spoof = self.client.get(
+            "/dashboard",
+            headers=headers_demo,
+            params={"tenant_id": own["tenant_id"]},
+        )
+        self.assertTrue(spoof.json()["engagement_is_sample"])
+        self.assertTrue(spoof.json()["is_demo_workspace"])
+
+    def test_observed_is_sample_only_for_demo_labels(self) -> None:
+        demo, headers = self._auth("obs@sample.test", "Observé")
+        self.client.post("/demo/load", headers=headers)
+        Database().save_contact(
+            demo["tenant_id"],
+            contact_id="C-001",
+            full_name="Amina Diop",
+            email="amina.diop@example.com",
+            segment="Prospects chauds",
+            marketing_consent=1,
+            a_repondu=1,
+        )
+        labeled = self.client.get("/dashboard", headers=headers).json()
+        self.assertTrue(labeled["observed_is_sample"])
+        self.assertTrue(labeled["engagement_is_sample"])
+        Database().save_contact(
+            demo["tenant_id"],
+            contact_id="C-OWN",
+            full_name="Ada Propre",
+            email="ada@propre.test",
+            segment="Clients fidèles",
+            marketing_consent=1,
+            a_repondu=0,
+        )
+        mixed = self.client.get("/dashboard", headers=headers).json()
+        self.assertFalse(mixed["observed_is_sample"])
+        self.assertFalse(mixed["is_demo_workspace"])
+        self.assertTrue(mixed["engagement_is_sample"])
 
 
 if __name__ == "__main__":

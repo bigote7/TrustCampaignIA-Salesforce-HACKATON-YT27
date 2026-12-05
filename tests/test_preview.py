@@ -137,6 +137,8 @@ class CampaignPreviewTests(unittest.TestCase):
         user, headers = self._auth("ready@preview.test", "Ready")
         first = self.client.post("/campaigns/preview", headers=headers, json=_SAFE)
         draft_id = first.json()["draft_id"]
+        subject = ((first.json().get("versions") or [{}])[0] or {}).get("subject") or ""
+        self.assertTrue(subject)
         ready = self.client.post(
             "/campaigns/preview",
             headers=headers,
@@ -144,6 +146,16 @@ class CampaignPreviewTests(unittest.TestCase):
         )
         self.assertEqual(ready.status_code, 200, ready.text)
         self.assertEqual(ready.json()["draft_status"], "ready")
+        self.assertTrue(ready.json().get("versions"), ready.text)
+        self.assertEqual(
+            ((ready.json().get("versions") or [{}])[0] or {}).get("subject"),
+            subject,
+        )
+        listed = self.client.get("/campaigns/drafts?status=ready", headers=headers)
+        self.assertEqual(listed.status_code, 200, listed.text)
+        rows = listed.json()["drafts"]
+        self.assertTrue(any(item["id"] == draft_id for item in rows))
+        self.assertEqual(next(item for item in rows if item["id"] == draft_id)["subject"], subject)
         self.assertEqual(len(Database().performance(user["tenant_id"])), 0)
 
 

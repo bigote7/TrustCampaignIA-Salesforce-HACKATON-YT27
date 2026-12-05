@@ -1,0 +1,301 @@
+email,nom,âge,année de naissance,revenu,dépenses,dernière_achat,segment,a_répondu,date_dernière_réponse,consentement
+claire.mercier.032@gmail.com,Claire Mercier,68,1958,93224,1532,4,Clients fidèles,non,,oui
+mathieu.moreau.087@gmail.com,Mathieu Moreau,62,1964,70680,338,54,Clients réguliers,non,,oui
+clara.dubois.136@gmail.com,Clara Dubois,42,1984,45090,186,109,Inactifs à réactiver,oui,2026-07-03,oui
+florian.richard.165@gmail.com,Florian Richard,60,1966,35659,137,149,Inactifs à réactiver,non,,oui
+romain.dumont.085@gmail.com,Romain Dumont,40,1986,36324,273,28,Clients réguliers,non,,oui
+florian.david.045@gmail.com,Florian David,43,1983,70964,739,21,Clients fidèles,non,,non
+benjamin.fontaine.271@gmail.com,Benjamin Fontaine,35,1991,65964,425,27,Prospects chauds,non,,oui
+elodie.martin.150@gmail.com,Elodie Martin,49,1977,48935,130,81,Inactifs à réactiver,oui,2026-06-18,oui
+pierre.guerin.255@gmail.com,Pierre Guerin,25,2001,37467,18,84,Prospects à convertir,non,,oui
+elise.martin.050@gmail.com,Elise Martin,56,1970,75566,2113,20,Clients fidèles,oui,2026-09-01,oui
+anais.petit.208@gmail.com,Anais Petit,34,1992,40271,93,88,Prospects à convertir,non,,oui
+christophe.clement.299@gmail.com,Christophe Clement,45,1981,66941,619,31,Décideurs mid-market,non,,non
+cedric.morin.113@gmail.com,Cedric Morin,47,1979,71994,388,17,Clients réguliers,oui,2026-08-20,oui
+thomas.bernard.243@gmail.com,Thomas Bernard,34,1992,27260,22,131,Prospects à convertir,non,,oui
+christophe.michel.059@gmail.com,Christophe Michel,69,1957,73713,1325,14,Clients fidèles,oui,2026-02-07,oui
+audrey.dubois.286@gmail.com,Audrey Dubois,53,1973,106487,630,38,Décideurs mid-market,oui,2026-05-12,oui
+thomas.garnier.183@gmail.com,Thomas Garnier,68,1958,36226,60,124,Inactifs à réactiver,non,,non
+thomas.laurent.123@gmail.com,Thomas Laurent,46,1980,59602,308,55,Clients réguliers,non,,oui
+elise.legrand.290@gmail.com,Elise Legrand,48,1978,62982,273,21,Décideurs mid-market,non,,oui
+antoine.fournier.067@gmail.com,Antoine Fournier,64,1962,65820,501,28,Clients fidèles,oui,2026-07-28,oui
+lea.mathieu.006@gmail.com,Lea Mathieu,51,1975,59844,631,22,Clients fidèles,non,,oui
+anais.lopez.028@gmail.com,Anais Lopez,45,1981,61628,1677,16,Clients fidèles,oui,2026-06-20,oui
+hugo.fontaine.071@gmail.com,Hugo Fontaine,70,1956,87857,2173,11,Clients fidèles,oui,2026-08-01,oui
+manon.mercier.132@gmail.com,Manon Mercier,42,1984,43348,281,16,Clients réguliers,non,,oui
+sophie.mercier.182@gmail.com,Sophie Mercier,45,1981,43118,70,120,Inactifs à réactiver,non,,oui
+nicolas.david.245@gmail.com,Nicolas David,42,1984,32301,142,138,Prospects à convertir,non,,oui
+julie.roussel.134@gmail.com,Julie Roussel,47,1979,55760,651,29,Clients réguliers,non,,oui
+manon.gauthier.192@gmail.com,Manon Gauthier,31,1995,22032,48,71,Prospects à convertir,non,,oui
+thomas.morin.063@gmail.com,Thomas Morin,50,1976,76280,1475,16,Clients fidèles,oui,2026-06-03,oui
+caroline.lefebvre.116@gmail.com,Caroline Lefebvre,56,1970,53050,595,53,Clients réguliers,non,,oui
+benjamin.henry.091@gmail.com,Benjamin Henry,38,1988,51069,267,13,Clients réguliers,oui,2026-02-13,oui
+nathalie.vincent.274@gmail.com,Nathalie Vincent,42,1984,66027,258,9,Prospects chauds,non,,oui
+amelie.martin.100@gmail.com,Amelie Martin,40,1986,43766,742,24,Clients réguliers,non,,non
+amandine.garcia.052@gmail.com,Amandine Garcia,68,1958,59294,709,19,Clients fidèles,non,,oui
+alexandre.moreau.137@gmail.com,Alexandre Moreau,52,1974,29465,190,124,Inactifs à réactiver,non,,oui
+david.lefevre.089@gmail.com,David Lefevre,38,1988,69618,822,39,Clients réguliers,non,,oui
+francois.david.095@gmail.com,Francois David,56,1970,51386,390,26,Clients réguliers,non,,oui
+adrien.laurent.223@gmail.com,Adrien Laurent,39,1987,18404,151,124,Prospects à convertir,non,,oui
+clara.lefebvre.016@gmail.com,Clara Lefebvre,58,1968,66651,1887,16,Clients fidèles,non,,oui
+pierre.dumont.135@gmail.com,Pierre Dumont,36,1990,51883,666,45,Clients réguliers,non,,oui
+jeremy.roux.231@gmail.com,Jeremy Roux,40,1986,34627,13,61,Prospects à convertir,non,,oui
+romain.guerin.205@gmail.com,Romain Guerin,34,1992,23202,92,118,Prospects à convertir,non,,oui
+hugo.roux.131@gmail.com,Hugo Roux,44,1982,55908,311,52,Clients réguliers,non,,oui
+kevin.bonnet.161@gmail.com,Kevin Bonnet,63,1963,38773,70,120,Inactifs à réactiver,non,,oui
+alice.roussel.084@gmail.com,Alice Roussel,62,1964,67106,465,44,Clients réguliers,non,,oui
+marie.simon.180@gmail.com,Marie Simon,51,1975,35427,92,155,Inactifs à réactiver,non,,oui
+vincent.fournier.217@gmail.com,Vincent Fournier,26,2000,29703,146,68,Prospects à convertir,non,,oui
+maxime.clement.199@gmail.com,Maxime Clement,29,1997,29971,33,96,Prospects à convertir,non,,oui
+alice.vincent.024@gmail.com,Alice Vincent,53,1973,90923,1804,27,Clients fidèles,oui,2026-09-13,oui
+mathieu.fournier.267@gmail.com,Mathieu Fournier,28,1998,74053,438,24,Prospects chauds,non,,oui
+aurelie.petit.058@gmail.com,Aurelie Petit,56,1970,65012,1565,10,Clients fidèles,non,,oui
+kevin.durand.101@gmail.com,Kevin Durand,49,1977,37147,476,41,Clients réguliers,oui,2026-08-09,oui
+alexandre.martinez.197@gmail.com,Alexandre Martinez,27,1999,33246,70,97,Prospects à convertir,non,,oui
+lucas.rousseau.069@gmail.com,Lucas Rousseau,57,1969,93902,1089,6,Clients fidèles,oui,2026-03-14,oui
+nathalie.francois.154@gmail.com,Nathalie Francois,47,1979,33893,89,112,Inactifs à réactiver,non,,oui
+elodie.legrand.090@gmail.com,Elodie Legrand,60,1966,70324,696,48,Clients réguliers,non,,oui
+jeremy.bonnet.111@gmail.com,Jeremy Bonnet,57,1969,53414,626,44,Clients réguliers,non,,oui
+adrien.bernard.043@gmail.com,Adrien Bernard,60,1966,96716,593,27,Clients fidèles,oui,2026-01-05,oui
+claire.gauthier.092@gmail.com,Claire Gauthier,38,1988,65582,751,15,Clients réguliers,non,,oui
+amandine.blanc.112@gmail.com,Amandine Blanc,39,1987,64032,209,52,Clients réguliers,non,,oui
+jeremy.durand.051@gmail.com,Jeremy Durand,45,1981,76844,2010,9,Clients fidèles,non,,oui
+emma.lambert.068@gmail.com,Emma Lambert,43,1983,92300,2097,12,Clients fidèles,oui,2026-09-19,oui
+guillaume.thomas.279@gmail.com,Guillaume Thomas,47,1979,32872,118,19,Prospects chauds,non,,oui
+remi.lefevre.289@gmail.com,Remi Lefevre,65,1961,67588,914,16,Décideurs mid-market,non,,oui
+isabelle.petit.158@gmail.com,Isabelle Petit,44,1982,47880,84,125,Inactifs à réactiver,non,,oui
+christophe.thomas.179@gmail.com,Christophe Thomas,59,1967,42944,156,81,Inactifs à réactiver,non,,oui
+hugo.henry.191@gmail.com,Hugo Henry,38,1988,27995,164,97,Inactifs à réactiver,oui,2026-03-13,oui
+romain.richard.265@gmail.com,Romain Richard,29,1997,58523,82,29,Prospects chauds,non,,oui
+damien.nicolas.177@gmail.com,Damien Nicolas,57,1969,42349,99,79,Inactifs à réactiver,non,,oui
+vincent.martinez.097@gmail.com,Vincent Martinez,63,1963,48995,259,50,Clients réguliers,oui,2026-05-20,oui
+jeremy.fontaine.171@gmail.com,Jeremy Fontaine,40,1986,51962,115,75,Inactifs à réactiver,non,,oui
+kevin.henry.041@gmail.com,Kevin Henry,51,1975,55858,1215,26,Clients fidèles,non,,oui
+marie.martin.000@gmail.com,Marie Martin,62,1964,57886,1228,24,Clients fidèles,oui,2026-02-12,oui
+celine.dubois.036@gmail.com,Celine Dubois,46,1980,74259,1935,11,Clients fidèles,oui,2026-01-01,oui
+caroline.andre.296@gmail.com,Caroline Andre,52,1974,121340,545,39,Décideurs mid-market,oui,2026-10-28,oui
+david.thomas.029@gmail.com,David Thomas,61,1965,79073,671,7,Clients fidèles,non,,oui
+ines.lopez.078@gmail.com,Ines Lopez,57,1969,58459,383,52,Clients réguliers,oui,2026-01-27,oui
+lucas.thomas.129@gmail.com,Lucas Thomas,60,1966,45965,714,55,Clients réguliers,oui,2026-08-03,oui
+pauline.roussel.284@gmail.com,Pauline Roussel,53,1973,92677,852,16,Décideurs mid-market,non,,oui
+florian.dupont.225@gmail.com,Florian Dupont,37,1989,34665,89,48,Prospects à convertir,non,,non
+isabelle.lopez.278@gmail.com,Isabelle Lopez,29,1997,55296,406,7,Prospects chauds,non,,oui
+julie.vincent.074@gmail.com,Julie Vincent,40,1986,49491,476,40,Clients réguliers,non,,oui
+jean.henry.241@gmail.com,Jean Henry,40,1986,38694,83,101,Prospects à convertir,non,,non
+anais.bertrand.088@gmail.com,Anais Bertrand,45,1981,61527,513,43,Clients réguliers,oui,2026-03-02,oui
+maxime.rousseau.019@gmail.com,Maxime Rousseau,67,1959,77437,1242,21,Clients fidèles,oui,2026-07-28,oui
+justine.lopez.228@gmail.com,Justine Lopez,35,1991,39103,19,55,Prospects à convertir,non,,oui
+christophe.rousseau.119@gmail.com,Christophe Rousseau,40,1986,65488,617,20,Clients réguliers,non,,oui
+laura.garcia.202@gmail.com,Laura Garcia,38,1988,18847,26,118,Prospects à convertir,non,,oui
+nicolas.dupont.125@gmail.com,Nicolas Dupont,44,1982,65219,622,31,Clients réguliers,non,,oui
+paul.garnier.083@gmail.com,Paul Garnier,54,1972,52020,215,31,Clients réguliers,oui,2026-06-13,oui
+ines.bertrand.138@gmail.com,Ines Bertrand,66,1960,44800,106,161,Inactifs à réactiver,non,,oui
+aurelie.lambert.118@gmail.com,Aurelie Lambert,48,1978,68576,743,26,Clients réguliers,non,,oui
+melanie.roussel.234@gmail.com,Melanie Roussel,42,1984,18868,121,132,Prospects à convertir,non,,oui
+louis.girard.253@gmail.com,Louis Girard,42,1984,30188,62,78,Prospects à convertir,non,,oui
+marine.gauthier.042@gmail.com,Marine Gauthier,67,1959,76437,2036,24,Clients fidèles,oui,2026-07-15,oui
+manon.robert.072@gmail.com,Manon Robert,54,1972,63378,454,51,Clients réguliers,oui,2026-04-04,oui
+remi.thomas.229@gmail.com,Remi Thomas,34,1992,41320,23,74,Prospects à convertir,non,,oui
+nathalie.roussel.034@gmail.com,Nathalie Roussel,61,1965,62600,1510,21,Clients fidèles,non,,oui
+damien.robin.057@gmail.com,Damien Robin,58,1968,81302,1512,19,Clients fidèles,non,,oui
+remi.clement.049@gmail.com,Remi Clement,71,1955,96491,1144,18,Clients fidèles,non,,oui
+jean.bonnet.061@gmail.com,Jean Bonnet,50,1976,90169,1772,15,Clients fidèles,oui,2026-08-08,oui
+cedric.girard.053@gmail.com,Cedric Girard,71,1955,69363,1817,20,Clients fidèles,non,,oui
+justine.petit.108@gmail.com,Justine Petit,35,1991,48828,192,30,Clients réguliers,non,,non
+sarah.simon.080@gmail.com,Sarah Simon,59,1967,39630,266,54,Clients réguliers,non,,oui
+chloe.simon.130@gmail.com,Chloe Simon,47,1979,38591,181,20,Clients réguliers,non,,oui
+laura.mercier.082@gmail.com,Laura Mercier,59,1967,46324,455,40,Clients réguliers,oui,2026-06-18,oui
+david.michel.209@gmail.com,David Michel,39,1987,35390,22,121,Prospects à convertir,non,,oui
+julie.chevalier.014@gmail.com,Julie Chevalier,46,1980,54133,972,19,Clients fidèles,non,,non
+fabien.david.295@gmail.com,Fabien David,59,1967,116201,535,38,Décideurs mid-market,non,,non
+ines.lambert.018@gmail.com,Ines Lambert,66,1960,66837,684,27,Clients fidèles,oui,2026-08-03,oui
+camille.vincent.124@gmail.com,Camille Vincent,37,1989,50153,274,29,Clients réguliers,non,,oui
+lena.dubois.086@gmail.com,Lena Dubois,46,1980,38730,583,13,Clients réguliers,non,,oui
+paul.morin.263@gmail.com,Paul Morin,42,1984,57450,317,7,Prospects chauds,oui,2026-07-23,oui
+caroline.mathieu.056@gmail.com,Caroline Mathieu,62,1964,88142,1455,23,Clients fidèles,non,,oui
+lea.faure.126@gmail.com,Lea Faure,64,1962,44339,213,39,Clients réguliers,non,,oui
+cedric.bernard.293@gmail.com,Cedric Bernard,61,1965,101945,435,27,Décideurs mid-market,oui,2026-09-03,oui
+lucas.lefevre.189@gmail.com,Lucas Lefevre,38,1988,32306,33,147,Inactifs à réactiver,non,,oui
+amelie.legrand.040@gmail.com,Amelie Legrand,72,1954,79422,1757,15,Clients fidèles,non,,non
+antoine.robin.007@gmail.com,Antoine Robin,69,1957,83896,1878,6,Clients fidèles,non,,oui
+damien.moreau.237@gmail.com,Damien Moreau,38,1988,40961,17,43,Prospects à convertir,oui,2026-01-23,oui
+lucas.clement.249@gmail.com,Lucas Clement,27,1999,37416,98,105,Prospects à convertir,non,,oui
+audrey.mathieu.106@gmail.com,Audrey Mathieu,55,1971,45221,606,34,Clients réguliers,non,,oui
+chloe.legrand.190@gmail.com,Chloe Legrand,58,1968,42982,76,149,Inactifs à réactiver,non,,oui
+sophie.robert.122@gmail.com,Sophie Robert,58,1968,60698,456,33,Clients réguliers,non,,oui
+audrey.lefebvre.166@gmail.com,Audrey Lefebvre,61,1965,47550,95,107,Inactifs à réactiver,non,,oui
+lea.andre.246@gmail.com,Lea Andre,41,1985,35625,154,67,Prospects à convertir,non,,oui
+laura.gauthier.142@gmail.com,Laura Gauthier,37,1989,41991,67,98,Inactifs à réactiver,non,,oui
+cedric.garnier.233@gmail.com,Cedric Garnier,35,1991,30433,147,100,Prospects à convertir,non,,oui
+sarah.martin.200@gmail.com,Sarah Martin,41,1985,38854,43,50,Prospects à convertir,non,,oui
+justine.bertrand.288@gmail.com,Justine Bertrand,46,1980,67598,992,17,Décideurs mid-market,non,,oui
+clara.mathieu.256@gmail.com,Clara Mathieu,28,1998,39695,151,134,Prospects à convertir,non,,oui
+guillaume.michel.159@gmail.com,Guillaume Michel,37,1989,27994,22,172,Inactifs à réactiver,non,,oui
+marie.legrand.240@gmail.com,Marie Legrand,39,1987,26079,62,66,Prospects à convertir,non,,non
+elise.simon.230@gmail.com,Elise Simon,26,2000,26693,85,122,Prospects à convertir,non,,oui
+louis.bernard.193@gmail.com,Louis Bernard,36,1990,19346,153,136,Prospects à convertir,non,,oui
+lea.dubois.186@gmail.com,Lea Dubois,36,1990,27625,57,114,Inactifs à réactiver,non,,oui
+ines.petit.258@gmail.com,Ines Petit,35,1991,34636,59,74,Prospects à convertir,non,,oui
+francois.richard.215@gmail.com,Francois Richard,29,1997,31686,141,86,Prospects à convertir,non,,oui
+julie.francois.254@gmail.com,Julie Francois,26,2000,23606,107,120,Prospects à convertir,non,,oui
+pierre.dupont.075@gmail.com,Pierre Dupont,53,1973,37190,436,14,Clients réguliers,oui,2026-09-07,oui
+emma.bertrand.188@gmail.com,Emma Bertrand,56,1970,31883,52,177,Inactifs à réactiver,non,,oui
+sebastien.nicolas.227@gmail.com,Sebastien Nicolas,28,1998,20637,125,62,Prospects à convertir,non,,non
+olivier.bernard.093@gmail.com,Olivier Bernard,43,1983,52027,681,28,Clients réguliers,oui,2026-09-18,oui
+melanie.leroy.294@gmail.com,Melanie Leroy,43,1983,117003,1148,15,Décideurs mid-market,non,,oui
+olivier.morin.213@gmail.com,Olivier Morin,35,1991,23791,22,77,Prospects à convertir,non,,oui
+fabien.richard.115@gmail.com,Fabien Richard,47,1979,44343,354,42,Clients réguliers,non,,oui
+sophie.blanc.062@gmail.com,Sophie Blanc,49,1977,54168,1235,19,Clients fidèles,oui,2026-04-06,oui
+camille.roussel.184@gmail.com,Camille Roussel,45,1981,37102,217,90,Inactifs à réactiver,non,,non
+chloe.perrin.070@gmail.com,Chloe Perrin,44,1982,52745,970,4,Clients fidèles,non,,oui
+camille.francois.004@gmail.com,Camille Francois,60,1966,51249,872,5,Clients fidèles,non,,oui
+adrien.morin.163@gmail.com,Adrien Morin,41,1985,50949,46,79,Inactifs à réactiver,non,,non
+olivier.garnier.033@gmail.com,Olivier Garnier,52,1974,53964,1845,12,Clients fidèles,non,,oui
+aurelie.bertrand.238@gmail.com,Aurelie Bertrand,40,1986,19529,26,115,Prospects à convertir,non,,oui
+fabien.guerin.055@gmail.com,Fabien Guerin,58,1968,84813,477,28,Clients fidèles,non,,non
+laura.robert.022@gmail.com,Laura Robert,57,1969,86608,793,12,Clients fidèles,oui,2026-09-12,oui
+benjamin.roux.031@gmail.com,Benjamin Roux,64,1962,79366,2117,26,Clients fidèles,oui,2026-09-12,non
+sophie.garcia.002@gmail.com,Sophie Garcia,70,1956,84113,1289,5,Clients fidèles,non,,oui
+camille.leroy.244@gmail.com,Camille Leroy,26,2000,33600,83,119,Prospects à convertir,non,,oui
+jeremy.henry.291@gmail.com,Jeremy Henry,58,1968,101859,457,17,Décideurs mid-market,non,,oui
+kevin.fontaine.221@gmail.com,Kevin Fontaine,24,2002,32540,142,133,Prospects à convertir,non,,oui
+nathalie.chevalier.214@gmail.com,Nathalie Chevalier,24,2002,39748,90,133,Prospects à convertir,oui,2026-03-10,oui
+isabelle.bertrand.038@gmail.com,Isabelle Bertrand,47,1979,95390,1135,15,Clients fidèles,oui,2026-08-07,oui
+guillaume.rousseau.219@gmail.com,Guillaume Rousseau,42,1984,25981,48,97,Prospects à convertir,non,,oui
+marie.perrin.120@gmail.com,Marie Perrin,59,1967,58410,749,17,Clients réguliers,non,,oui
+amelie.perrin.220@gmail.com,Amelie Perrin,34,1992,31171,77,41,Prospects à convertir,oui,2026-06-20,oui
+celine.faure.276@gmail.com,Celine Faure,32,1994,54469,290,29,Prospects chauds,non,,oui
+sarah.legrand.140@gmail.com,Sarah Legrand,37,1989,53780,71,109,Inactifs à réactiver,non,,oui
+florian.guerin.105@gmail.com,Florian Guerin,49,1977,61826,205,22,Clients réguliers,oui,2026-08-13,oui
+christophe.lefevre.239@gmail.com,Christophe Lefevre,25,2001,39763,26,136,Prospects à convertir,non,,oui
+guillaume.lefevre.039@gmail.com,Guillaume Lefevre,62,1964,61393,1408,23,Clients fidèles,non,,oui
+caroline.dubois.236@gmail.com,Caroline Dubois,41,1985,18881,38,53,Prospects à convertir,non,,oui
+benjamin.durand.151@gmail.com,Benjamin Durand,40,1986,28325,102,116,Inactifs à réactiver,non,,oui
+amelie.simon.280@gmail.com,Amelie Simon,37,1989,70022,215,9,Prospects chauds,non,,oui
+guillaume.clement.099@gmail.com,Guillaume Clement,58,1968,68087,477,45,Clients réguliers,non,,oui
+paul.girard.203@gmail.com,Paul Girard,36,1990,22312,135,76,Prospects à convertir,non,,oui
+amandine.gauthier.292@gmail.com,Amandine Gauthier,52,1974,84704,562,21,Décideurs mid-market,non,,oui
+melanie.chevalier.114@gmail.com,Melanie Chevalier,40,1986,45081,839,30,Clients réguliers,non,,oui
+hugo.durand.251@gmail.com,Hugo Durand,40,1986,34065,153,140,Prospects à convertir,non,,oui
+pauline.vincent.224@gmail.com,Pauline Vincent,36,1990,34982,139,122,Prospects à convertir,non,,oui
+mathieu.martinez.147@gmail.com,Mathieu Martinez,39,1987,23045,99,155,Inactifs à réactiver,non,,oui
+julie.leroy.194@gmail.com,Julie Leroy,32,1994,21857,109,116,Prospects à convertir,non,,oui
+elodie.simon.030@gmail.com,Elodie Simon,58,1968,79483,1410,13,Clients fidèles,oui,2026-06-24,oui
+isabelle.lambert.218@gmail.com,Isabelle Lambert,38,1988,24690,103,119,Prospects à convertir,non,,oui
+louis.garnier.133@gmail.com,Louis Garnier,58,1968,61433,447,26,Clients réguliers,non,,non
+kevin.roux.281@gmail.com,Kevin Roux,32,1994,46346,280,20,Prospects chauds,non,,oui
+antoine.nicolas.127@gmail.com,Antoine Nicolas,49,1977,68101,180,16,Clients réguliers,non,,oui
+louis.morin.013@gmail.com,Louis Morin,47,1979,68561,1116,26,Clients fidèles,oui,2026-08-03,oui
+francois.dupont.275@gmail.com,Francois Dupont,42,1984,63177,342,6,Prospects chauds,non,,oui
+pauline.chevalier.164@gmail.com,Pauline Chevalier,62,1964,35797,147,160,Inactifs à réactiver,non,,oui
+alice.leroy.144@gmail.com,Alice Leroy,67,1959,53919,172,88,Inactifs à réactiver,non,,oui
+elise.morel.110@gmail.com,Elise Morel,56,1970,42665,232,54,Clients réguliers,non,,oui
+nicolas.guerin.005@gmail.com,Nicolas Guerin,59,1967,57453,1527,7,Clients fidèles,non,,oui
+julien.roux.081@gmail.com,Julien Roux,43,1983,54476,793,27,Clients réguliers,non,,non
+emma.petit.008@gmail.com,Emma Petit,57,1969,92590,1508,17,Clients fidèles,non,,oui
+mathieu.robin.207@gmail.com,Mathieu Robin,26,2000,25779,91,87,Prospects à convertir,oui,2026-03-21,oui
+sebastien.martinez.047@gmail.com,Sebastien Martinez,59,1967,60766,2111,10,Clients fidèles,oui,2026-09-08,oui
+alexandre.nicolas.077@gmail.com,Alexandre Nicolas,49,1977,71776,582,44,Clients réguliers,non,,oui
+lea.lefebvre.066@gmail.com,Lea Lefebvre,70,1956,55395,2034,11,Clients fidèles,non,,non
+olivier.laurent.273@gmail.com,Olivier Laurent,45,1981,34499,208,23,Prospects chauds,non,,oui
+paul.bernard.143@gmail.com,Paul Bernard,65,1961,53089,172,88,Inactifs à réactiver,non,,non
+maxime.thomas.079@gmail.com,Maxime Thomas,60,1966,36934,252,52,Clients réguliers,non,,oui
+francois.dumont.035@gmail.com,Francois Dumont,65,1961,88188,2081,28,Clients fidèles,non,,oui
+nathalie.leroy.094@gmail.com,Nathalie Leroy,62,1964,70471,247,42,Clients réguliers,non,,non
+thomas.girard.003@gmail.com,Thomas Girard,65,1961,89328,1704,22,Clients fidèles,non,,oui
+sebastien.fournier.167@gmail.com,Sebastien Fournier,52,1974,46184,86,95,Inactifs à réactiver,non,,oui
+benjamin.bonnet.211@gmail.com,Benjamin Bonnet,34,1992,35553,110,134,Prospects à convertir,non,,oui
+ines.muller.198@gmail.com,Ines Muller,28,1998,23884,131,91,Prospects à convertir,non,,oui
+marine.mercier.282@gmail.com,Marine Mercier,46,1980,73569,178,21,Prospects chauds,non,,oui
+lucas.michel.009@gmail.com,Lucas Michel,43,1983,77699,1160,13,Clients fidèles,oui,2026-04-03,oui
+audrey.andre.046@gmail.com,Audrey Andre,47,1979,95603,1750,7,Clients fidèles,non,,oui
+laura.blanc.262@gmail.com,Laura Blanc,39,1987,51490,302,14,Prospects chauds,oui,2026-02-09,oui
+romain.dupont.025@gmail.com,Romain Dupont,60,1966,74147,1227,7,Clients fidèles,non,,oui
+adrien.garnier.283@gmail.com,Adrien Garnier,44,1982,55142,421,26,Prospects chauds,non,,oui
+pierre.david.195@gmail.com,Pierre David,33,1993,39267,117,79,Prospects à convertir,non,,oui
+alice.chevalier.264@gmail.com,Alice Chevalier,41,1985,64799,403,15,Prospects chauds,non,,oui
+damien.fournier.117@gmail.com,Damien Fournier,43,1983,61845,302,22,Clients réguliers,non,,non
+sarah.morel.260@gmail.com,Sarah Morel,37,1989,42546,200,16,Prospects chauds,non,,oui
+elodie.perrin.270@gmail.com,Elodie Perrin,43,1983,48387,296,21,Prospects chauds,non,,oui
+chloe.morel.010@gmail.com,Chloe Morel,54,1972,67677,1495,19,Clients fidèles,non,,oui
+melanie.francois.054@gmail.com,Melanie Francois,48,1978,54953,1567,5,Clients fidèles,oui,2026-02-17,oui
+julien.fontaine.021@gmail.com,Julien Fontaine,60,1966,63122,729,6,Clients fidèles,oui,2026-04-01,oui
+florian.dumont.285@gmail.com,Florian Dumont,41,1985,117749,721,25,Décideurs mid-market,non,,oui
+claire.garcia.152@gmail.com,Claire Garcia,42,1984,30126,180,168,Inactifs à réactiver,non,,oui
+lena.lefebvre.266@gmail.com,Lena Lefebvre,30,1996,70497,463,26,Prospects chauds,non,,oui
+aurelie.lopez.178@gmail.com,Aurelie Lopez,38,1988,24073,124,82,Inactifs à réactiver,non,,oui
+amandine.robert.172@gmail.com,Amandine Robert,65,1961,28211,173,175,Inactifs à réactiver,non,,oui
+amelie.morel.160@gmail.com,Amelie Morel,59,1967,41898,80,111,Inactifs à réactiver,non,,oui
+vincent.moreau.037@gmail.com,Vincent Moreau,47,1979,66311,1387,12,Clients fidèles,oui,2026-06-15,oui
+vincent.robin.157@gmail.com,Vincent Robin,64,1962,22794,79,83,Inactifs à réactiver,non,,oui
+celine.andre.096@gmail.com,Celine Andre,49,1977,61071,258,42,Clients réguliers,non,,oui
+celine.mathieu.156@gmail.com,Celine Mathieu,68,1958,45644,213,146,Inactifs à réactiver,non,,oui
+chloe.martin.250@gmail.com,Chloe Martin,33,1993,25035,69,103,Prospects à convertir,non,,oui
+amandine.mercier.232@gmail.com,Amandine Mercier,36,1990,23216,93,64,Prospects à convertir,non,,oui
+vincent.nicolas.277@gmail.com,Vincent Nicolas,43,1983,57722,343,30,Prospects chauds,non,,oui
+julien.durand.201@gmail.com,Julien Durand,26,2000,20620,23,136,Prospects à convertir,non,,oui
+pierre.richard.015@gmail.com,Pierre Richard,49,1977,93972,1054,24,Clients fidèles,non,,oui
+justine.lambert.168@gmail.com,Justine Lambert,53,1973,27024,92,144,Inactifs à réactiver,non,,non
+clara.andre.196@gmail.com,Clara Andre,31,1995,32640,138,96,Prospects à convertir,non,,non
+francois.guerin.155@gmail.com,Francois Guerin,52,1974,46459,203,158,Inactifs à réactiver,non,,oui
+jean.fontaine.121@gmail.com,Jean Fontaine,39,1987,49247,200,38,Clients réguliers,non,,oui
+fabien.dumont.235@gmail.com,Fabien Dumont,36,1990,30830,159,49,Prospects à convertir,non,,oui
+elodie.morel.210@gmail.com,Elodie Morel,28,1998,36192,143,114,Prospects à convertir,non,,oui
+sebastien.moreau.287@gmail.com,Sebastien Moreau,59,1967,104886,868,28,Décideurs mid-market,non,,oui
+hugo.bonnet.011@gmail.com,Hugo Bonnet,63,1963,87908,569,7,Clients fidèles,non,,oui
+jean.durand.001@gmail.com,Jean Durand,54,1972,51801,1459,10,Clients fidèles,oui,2026-02-08,oui
+mathieu.nicolas.027@gmail.com,Mathieu Nicolas,72,1954,85144,729,21,Clients fidèles,oui,2026-01-03,oui
+clara.faure.076@gmail.com,Clara Faure,48,1978,67113,431,40,Clients réguliers,oui,2026-07-22,oui
+marine.garcia.102@gmail.com,Marine Garcia,52,1974,49751,395,16,Clients réguliers,non,,oui
+manon.blanc.012@gmail.com,Manon Blanc,62,1964,57960,1421,17,Clients fidèles,oui,2026-09-19,oui
+lena.andre.146@gmail.com,Lena Andre,63,1963,52526,62,112,Inactifs à réactiver,non,,oui
+anais.lambert.268@gmail.com,Anais Lambert,28,1998,40140,312,19,Prospects chauds,non,,oui
+adrien.girard.103@gmail.com,Adrien Girard,48,1978,53157,548,20,Clients réguliers,non,,oui
+audrey.faure.226@gmail.com,Audrey Faure,27,1999,41442,147,40,Prospects à convertir,non,,oui
+julien.henry.141@gmail.com,Julien Henry,39,1987,29256,87,167,Inactifs à réactiver,non,,non
+nicolas.dumont.185@gmail.com,Nicolas Dumont,59,1967,42993,121,81,Inactifs à réactiver,non,,oui
+alice.francois.204@gmail.com,Alice Francois,37,1989,40483,66,48,Prospects à convertir,non,,oui
+sarah.perrin.020@gmail.com,Sarah Perrin,55,1971,66246,1866,17,Clients fidèles,non,,oui
+pauline.leroy.044@gmail.com,Pauline Leroy,54,1972,78497,2071,24,Clients fidèles,oui,2026-08-22,oui
+nicolas.richard.065@gmail.com,Nicolas Richard,72,1954,73188,1098,20,Clients fidèles,non,,oui
+olivier.girard.153@gmail.com,Olivier Girard,39,1987,24050,35,102,Inactifs à réactiver,non,,non
+marine.blanc.162@gmail.com,Marine Blanc,64,1962,43284,28,131,Inactifs à réactiver,non,,oui
+isabelle.muller.098@gmail.com,Isabelle Muller,46,1980,44745,192,42,Clients réguliers,oui,2026-02-23,oui
+aurelie.muller.298@gmail.com,Aurelie Muller,45,1981,81452,1203,31,Décideurs mid-market,non,,oui
+marie.morel.060@gmail.com,Marie Morel,51,1975,67842,2025,7,Clients fidèles,non,,oui
+claire.robert.272@gmail.com,Claire Robert,28,1998,53499,478,6,Prospects chauds,non,,oui
+pauline.francois.104@gmail.com,Pauline Francois,56,1970,43384,900,35,Clients réguliers,non,,oui
+caroline.faure.176@gmail.com,Caroline Faure,55,1971,48697,22,174,Inactifs à réactiver,non,,oui
+maxime.michel.259@gmail.com,Maxime Michel,38,1988,41702,49,71,Prospects à convertir,non,,oui
+maxime.lefevre.139@gmail.com,Maxime Lefevre,56,1970,22221,94,164,Inactifs à réactiver,non,,non
+alexandre.robin.257@gmail.com,Alexandre Robin,34,1992,36978,69,56,Prospects à convertir,non,,oui
+elise.perrin.170@gmail.com,Elise Perrin,39,1987,23213,46,70,Inactifs à réactiver,non,,oui
+lena.mathieu.206@gmail.com,Lena Mathieu,38,1988,26328,138,101,Prospects à convertir,non,,oui
+manon.garcia.252@gmail.com,Manon Garcia,39,1987,31148,111,135,Prospects à convertir,non,,oui
+jean.roux.181@gmail.com,Jean Roux,49,1977,46423,165,115,Inactifs à réactiver,non,,non
+david.clement.149@gmail.com,David Clement,61,1965,40387,214,96,Inactifs à réactiver,non,,oui
+anais.muller.148@gmail.com,Anais Muller,47,1979,36497,63,83,Inactifs à réactiver,oui,2026-06-14,oui
+lena.faure.026@gmail.com,Lena Faure,66,1960,52413,847,18,Clients fidèles,oui,2026-01-04,oui
+emma.lopez.128@gmail.com,Emma Lopez,38,1988,70593,659,40,Clients réguliers,non,,non
+celine.lefebvre.216@gmail.com,Celine Lefebvre,35,1991,38071,21,42,Prospects à convertir,oui,2026-05-04,oui
+fabien.dupont.175@gmail.com,Fabien Dupont,66,1960,34081,107,88,Inactifs à réactiver,oui,2026-01-20,oui
+marine.robert.222@gmail.com,Marine Robert,42,1984,19441,25,108,Prospects à convertir,oui,2026-03-02,oui
+romain.david.145@gmail.com,Romain David,57,1969,34888,135,161,Inactifs à réactiver,non,,oui
+sebastien.robin.107@gmail.com,Sebastien Robin,54,1972,36114,512,33,Clients réguliers,non,,oui
+david.rousseau.269@gmail.com,David Rousseau,45,1981,59497,204,31,Prospects chauds,non,,oui
+sophie.gauthier.242@gmail.com,Sophie Gauthier,36,1990,27648,91,83,Prospects à convertir,non,,non
+melanie.vincent.174@gmail.com,Melanie Vincent,68,1958,25466,183,146,Inactifs à réactiver,non,,oui
+antoine.moreau.187@gmail.com,Antoine Moreau,64,1962,25564,118,132,Inactifs à réactiver,non,,oui
+damien.martinez.297@gmail.com,Damien Martinez,43,1983,62432,578,28,Décideurs mid-market,non,,oui
+cedric.laurent.173@gmail.com,Cedric Laurent,45,1981,38799,65,127,Inactifs à réactiver,non,,oui
+camille.chevalier.064@gmail.com,Camille Chevalier,49,1977,71983,459,14,Clients fidèles,non,,oui
+claire.blanc.212@gmail.com,Claire Blanc,31,1995,36918,47,86,Prospects à convertir,non,,non
+remi.michel.109@gmail.com,Remi Michel,52,1974,41006,549,39,Clients réguliers,non,,oui
+alexandre.fournier.017@gmail.com,Alexandre Fournier,42,1984,78257,1147,9,Clients fidèles,non,,oui
+louis.laurent.073@gmail.com,Louis Laurent,59,1967,53163,231,23,Clients réguliers,oui,2026-05-17,oui
+emma.muller.248@gmail.com,Emma Muller,31,1995,34083,34,102,Prospects à convertir,non,,oui
+antoine.martinez.247@gmail.com,Antoine Martinez,24,2002,27408,53,95,Prospects à convertir,oui,2026-01-01,oui
+julien.bonnet.261@gmail.com,Julien Bonnet,45,1981,42787,416,9,Prospects chauds,oui,2026-03-26,oui
+justine.muller.048@gmail.com,Justine Muller,48,1978,86432,1087,12,Clients fidèles,non,,oui
+remi.rousseau.169@gmail.com,Remi Rousseau,52,1974,30059,149,137,Inactifs à réactiver,non,,oui
+paul.laurent.023@gmail.com,Paul Laurent,53,1973,85115,1072,8,Clients fidèles,non,,oui

@@ -5,8 +5,7 @@ from __future__ import annotations
 import os
 
 from trustcampaign.core import runtime
-from trustcampaign.core.guard import check
-from trustcampaign.core.pipeline import generate_campaign, run_targeted
+from trustcampaign.core.pipeline import generate_campaign, run_targeted, scan_with_steps
 from trustcampaign.infra.store import DEFAULT_TENANT
 from trustcampaign.infra.wiring import configure
 
@@ -74,7 +73,7 @@ def _dispatch(action: str, data: dict, connector, tenant: str) -> dict:
         text = data.get("text", "")
         if not isinstance(text, str) or not text.strip():
             raise ValueError("Le champ text est obligatoire.")
-        return check(text).to_dict()
+        return scan_with_steps(text)
     if action == "campaign_performance":
         return {"campaigns": connector.performance(tenant)}
     if action == "audience_eligibility":

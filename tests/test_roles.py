@@ -60,9 +60,12 @@ class RoleGateTests(unittest.TestCase):
         admin = getattr(self.client, method.lower())(path, headers=self.admin, **kwargs)
         self.assertEqual(admin.status_code, admin_ok, admin.text)
 
+    def test_demo_load_is_admin_only(self) -> None:
+        self._assert_gate("post", "/demo/load")
+
     def test_import_upload_is_admin_only(self) -> None:
         files = {"file": ("ok.csv", b"email,nom\nada@acme.test,Ada\n", "text/csv")}
-        self._assert_gate("post", "/imports", files=files)
+        self._assert_gate("post", "/imports", files=files, data={"consent_confirmed": "oui"})
 
     def test_campaign_generate_is_admin_only(self) -> None:
         self._assert_gate("post", "/v1/campaigns/generate", json=_GENERATE)

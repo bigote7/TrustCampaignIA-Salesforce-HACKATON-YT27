@@ -44,6 +44,9 @@ _ALIASES = {
     "date_derniere_reponse": "date_derniere_reponse",
     "last_response": "date_derniere_reponse",
     "last_response_date": "date_derniere_reponse",
+    "consentement": "consentement",
+    "consent": "consentement",
+    "marketing_consent": "consentement",
 }
 
 _NUMERIC = {
@@ -53,7 +56,7 @@ _NUMERIC = {
     "depenses": "dépenses",
     "dernier_achat": "dernier_achat",
 }
-_BOOLEAN = {"a_repondu": "a_répondu"}
+_BOOLEAN = {"a_repondu": "a_répondu", "consentement": "consentement"}
 _TRUE = frozenset({"1", "oui", "true", "yes", "vrai"})
 _FALSE = frozenset({"0", "non", "false", "no", "faux"})
 _TEXT = ("nom", "segment", "email", "date_derniere_reponse")
@@ -63,6 +66,11 @@ _TEXT = ("nom", "segment", "email", "date_derniere_reponse")
 class ImportResult:
     valid: list[dict] = field(default_factory=list)
     rejected: list[dict] = field(default_factory=list)
+
+
+def header_has_consent(fieldnames: list[str] | None) -> bool:
+    """Vrai si une colonne d'en-tête correspond à consentement."""
+    return any(_ALIASES.get(_normalize_key(name)) == "consentement" for name in (fieldnames or []))
 
 
 def validate_rows(rows: list[dict]) -> ImportResult:

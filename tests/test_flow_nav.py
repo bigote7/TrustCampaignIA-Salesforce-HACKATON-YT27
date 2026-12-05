@@ -25,11 +25,15 @@ class FlowNavTests(unittest.TestCase):
         self.assertIn("export function parseCampagneStep", self.flow)
         self.assertNotRegex(self.flow, r"(?m)^let step = ")
         self.assertNotIn("function go(", self.flow)
-        self.assertIn('path.startsWith("/campagne/")', self.router)
+        self.assertIn('lower.startsWith("/campagne/")', self.router)
+        self.assertIn('"/contacts": "/campagne/contacts"', self.router)
+        self.assertIn('"/campagne/contacts": { render: renderFlow }', self.router)
+        self.assertIn("export function go", self.router)
+        self.assertIn("event.preventDefault()", self.router)
 
     def test_pick_step_only_for_bare_campagne(self) -> None:
         self.assertIn('if (parsed === null)', self.flow)
-        self.assertIn('goToStep(pickStep(dashboard)', self.flow)
+        self.assertIn('goToStep("contacts", { reason: "default", replace: true })', self.flow)
         self.assertIn('return "contacts"', self.flow)
         self.assertIn('return "cibler"', self.flow)
         self.assertIn('return "valider"', self.flow)
@@ -44,6 +48,7 @@ class FlowNavTests(unittest.TestCase):
     def test_import_stays_on_contacts(self) -> None:
         self.assertIn('goToStep("contacts", { reason: "import", replace: true })', self.flow)
         self.assertIn('goToStep("contacts", { reason: "demo-load", replace: true })', self.flow)
+        self.assertIn('goToStep("cibler", { reason: "demo-load-next" })', self.flow)
         self.assertNotIn("onNext: ok > 0 ? () => go(", self.flow)
         self.assertNotIn("onNext: count > 0 ? () => go(", self.flow)
 

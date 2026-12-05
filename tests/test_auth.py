@@ -89,6 +89,41 @@ class AuthTests(unittest.TestCase):
             decode_token(forged, secret=jwt_secret())
         self.assertIn("invalide", str(caught.exception).casefold())
 
+    def test_jwt_secret_and_password_minimums(self) -> None:
+        previous_flag = os.environ.pop("TRUSTCAMPAIGN_TEST", None)
+        previous_pytest = os.environ.pop("PYTEST_CURRENT_TEST", None)
+        previous_secret = os.environ.get("JWT_SECRET")
+        try:
+            os.environ["JWT_SECRET"] = "trop-court"
+            with self.assertRaises(RuntimeError) as caught:
+                jwt_secret()
+            message = str(caught.exception)
+            self.assertIn("32", message)
+            self.assertIn("JWT_SECRET", message)
+            os.environ["JWT_SECRET"] = "x" * 32
+            self.assertEqual(jwt_secret(), "x" * 32)
+        finally:
+            if previous_flag is not None:
+                os.environ["TRUSTCAMPAIGN_TEST"] = previous_flag
+            if previous_pytest is not None:
+                os.environ["PYTEST_CURRENT_TEST"] = previous_pytest
+            if previous_secret is None:
+                os.environ.pop("JWT_SECRET", None)
+            else:
+                os.environ["JWT_SECRET"] = previous_secret
+        short = self.client.post(
+            "/auth/register",
+            json={"email": "court@acme.test", "password": "1234567", "tenant_name": "Court"},
+        )
+        self.assertEqual(short.status_code, 400, short.text)
+        detail = short.json()["detail"]
+        self.assertIn("8", detail)
+        ok = self.client.post(
+            "/auth/register",
+            json={"email": "assez@acme.test", "password": "12345678", "tenant_name": "Assez"},
+        )
+        self.assertEqual(ok.status_code, 200, ok.text)
+
 
 if __name__ == "__main__":
     unittest.main()

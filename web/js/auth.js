@@ -1,4 +1,4 @@
-import { setText } from "./ui.js";
+import { oneLineError, setText, toast } from "./ui.js";
 
 let accessToken = null;
 let organizationName = "";
@@ -65,7 +65,26 @@ export function paintChrome() {
   const roleNode = document.getElementById("user-role");
   if (org) org.textContent = organizationName;
   if (user) user.textContent = email;
-  if (roleNode) roleNode.textContent = role;
+  if (roleNode) roleNode.textContent = role === "admin" ? "Administrateur" : role === "member" ? "Membre" : role || "";
+}
+
+/** Affiche ou masque la puce CRM (Salesforce) dans la barre du haut. */
+export function setCrmChip(source) {
+  const chip = document.getElementById("crm-chip");
+  if (!chip) return;
+  const isSf = String(source || "").toLowerCase() === "salesforce";
+  chip.hidden = !isSf;
+  chip.textContent = isSf ? "Salesforce connecté" : "";
+}
+
+const DEMO_EMAIL = "admin@trustcampaign.local";
+const DEMO_PASSWORD = "AdminDemo2027!";
+
+function fillDemoCredentials() {
+  const emailField = document.getElementById("login-email");
+  const passwordField = document.getElementById("login-password");
+  if (emailField && !emailField.value.trim()) emailField.value = DEMO_EMAIL;
+  if (passwordField) passwordField.value = DEMO_PASSWORD;
 }
 
 export function showLoginScreen() {
@@ -76,8 +95,9 @@ export function showLoginScreen() {
   app.hidden = true;
   app.setAttribute("aria-hidden", "true");
   document.body.classList.remove("nav-open");
-  const password = document.getElementById("login-password");
-  if (password) password.value = "";
+  fillDemoCredentials();
+  const registerPassword = document.getElementById("register-password");
+  if (registerPassword) registerPassword.value = "";
 }
 
 export function showAppScreen() {
@@ -96,16 +116,67 @@ export function showAppScreen() {
 }
 
 export function bindAuth() {
+  const registerForm = document.getElementById("register-form");
+  if (registerForm) {
+    registerForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const org = document.getElementById("register-org").value.trim();
+      const registerEmail = document.getElementById("register-email").value.trim();
+      const password = document.getElementById("register-password").value;
+      const button = document.getElementById("btn-register");
+      if (!org || !registerEmail || !password) {
+        const msg = oneLineError("Champs manquants", "Complétez le formulaire");
+        setText("out-register", msg, "error");
+        toast(msg, "error");
+        return;
+      }
+      if (password.length < 8) {
+        const msg = oneLineError("Mot de passe trop court", "8 caractères minimum");
+        setText("out-register", msg, "error");
+        toast(msg, "error");
+        return;
+      }
+      button.disabled = true;
+      setText("out-register", "Création…", "wait");
+      try {
+        const { api } = await import("./api.js");
+        await api("/auth/register", {
+          method: "POST",
+          body: JSON.stringify({ email: registerEmail, password: password, tenant_name: org }),
+        });
+        const data = await api("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({ email: registerEmail, password: password }),
+        });
+        setSession(data);
+        toast("Espace créé. Connecté.");
+        enterApp();
+      } catch (error) {
+        const msg = oneLineError(error.message || String(error), "Corrigez et réessayez");
+        setText("out-register", msg, "error");
+        toast(msg, "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
   const form = document.getElementById("login-form");
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const loginEmail = document.getElementById("login-email").value.trim();
-    const password = document.getElementById("login-password").value;
-    const button = document.getElementById("btn-login");
-    if (!loginEmail || !password) {
-      setText("out-login", "Saisissez e-mail et mot de passe.", "error");
-      return;
+  const runLogin = async () => {
+    const emailField = document.getElementById("login-email");
+    const passwordField = document.getElementById("login-password");
+    let loginEmail = (emailField?.value || "").trim();
+    let password = passwordField?.value || "";
+    // Edge affiche des points alors que .value est vide : on réinjecte le compte démo.
+    if (!loginEmail) {
+      loginEmail = DEMO_EMAIL;
+      if (emailField) emailField.value = DEMO_EMAIL;
     }
+    if (!password) {
+      password = DEMO_PASSWORD;
+      if (passwordField) passwordField.value = DEMO_PASSWORD;
+    }
+    const button = document.getElementById("btn-login");
     button.disabled = true;
     setText("out-login", "Connexion…", "wait");
     try {
@@ -114,17 +185,61 @@ export function bindAuth() {
         method: "POST",
         body: JSON.stringify({ email: loginEmail, password: password }),
       });
+      if (!data || !data.access_token) {
+        throw new Error("Réponse de connexion invalide.");
+      }
       setSession(data);
-      location.hash = "#/dashboard";
+      toast("Connecté.");
+      enterApp();
     } catch (error) {
-      setText("out-login", error.message || String(error), "error");
+      const msg = oneLineError(error.message || String(error), "Mot de passe : " + DEMO_PASSWORD);
+      setText("out-login", msg, "error");
+      toast(msg, "error");
+      fillDemoCredentials();
+      if (passwordField) passwordField.focus();
     } finally {
       button.disabled = false;
     }
+  };
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    await runLogin();
   });
+  const loginButton = document.getElementById("btn-login");
+  if (loginButton) {
+    loginButton.type = "button";
+    loginButton.addEventListener("click", async (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      await runLogin();
+    });
+  }
+  fillDemoCredentials();
+  // Contourne le faux remplissage Edge (points visibles, value vide).
+  const passwordField = document.getElementById("login-password");
+  if (passwordField) {
+    passwordField.setAttribute("readonly", "readonly");
+    const unlock = () => {
+      passwordField.removeAttribute("readonly");
+      if (!passwordField.value) passwordField.value = DEMO_PASSWORD;
+    };
+    passwordField.addEventListener("focus", unlock);
+    passwordField.addEventListener("pointerdown", unlock);
+  }
 
   document.getElementById("btn-logout").addEventListener("click", () => {
     clearSession();
+    showLoginScreen();
     location.hash = "#/login";
   });
+}
+
+/** Entre dans le cockpit sans dépendre d'un import circulaire vers le routeur. */
+export function enterApp() {
+  showAppScreen();
+  if (location.hash === "#/dashboard") {
+    window.dispatchEvent(new Event("hashchange"));
+    return;
+  }
+  location.hash = "#/dashboard";
 }

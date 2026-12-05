@@ -36,6 +36,18 @@ class TenantTargetingTests(unittest.TestCase):
     def _as_tenant(self, tenant_id: str):
         return runtime.current_tenant.set(tenant_id)
 
+    def test_withdrawn_consent_is_excluded_from_audience(self) -> None:
+        contacts = [
+            {"contact_id": "1", "email": "a@test.com", "segment": "Clients fidèles", "marketing_consent": 1},
+            {"contact_id": "2", "email": "b@test.com", "segment": "Clients fidèles", "marketing_consent": 0},
+            {"contact_id": "3", "email": "c@test.com", "segment": "Clients fidèles", "marketing_consent": False},
+            {"contact_id": "4", "email": "d@test.com", "segment": "Clients fidèles", "marketing_consent": 0},
+            {"contact_id": "5", "email": "e@test.com", "segment": "Clients fidèles", "marketing_consent": 1},
+        ]
+        target = target_tenant("acme", contacts)
+        self.assertEqual(target["consent_excluded"], 3)
+        self.assertEqual(target["audience"], 2)
+
     def test_tenant_without_contacts_returns_empty_estimation(self) -> None:
         token = self._as_tenant("vide")
         try:

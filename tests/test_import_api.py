@@ -42,12 +42,21 @@ class ImportApiTests(unittest.TestCase):
         self.assertEqual(login.status_code, 200, login.text)
         return {"Authorization": f"Bearer {login.json()['access_token']}"}
 
-    def _upload(self, headers: dict, name: str, content: bytes | str, content_type: str = "text/csv"):
+    def _upload(
+        self,
+        headers: dict,
+        name: str,
+        content: bytes | str,
+        content_type: str = "text/csv",
+        consent: bool = True,
+    ):
         payload = content.encode("utf-8") if isinstance(content, str) else content
+        data = {"consent_confirmed": "oui"} if consent else None
         return self.client.post(
             "/imports",
             headers=headers,
             files={"file": (name, payload, content_type)},
+            data=data,
         )
 
     def test_file_too_large_is_rejected(self) -> None:
@@ -145,6 +154,47 @@ class ImportApiTests(unittest.TestCase):
         self.assertIsNone(bob["revenu"])
         self.assertIsNone(bob["a_repondu"])
         self.assertIsNone(bob["date_derniere_reponse"])
+
+    def test_import_requires_consent_column_or_attestation(self) -> None:
+        headers = self._auth("ops@consent.test", "Consent")
+        refused = self._upload(
+            headers,
+            "sans.csv",
+            "email,nom\nada@consent.test,Ada\n",
+            consent=False,
+        )
+        self.assertEqual(refused.status_code, 400, refused.text)
+        self.assertIn("consentement", refused.json()["detail"].casefold())
+        self.assertEqual(self.client.get("/imports", headers=headers).json()["imports"], [])
+
+        attested = self._upload(
+            headers,
+            "atteste.csv",
+            "email,nom\nada@consent.test,Ada\n",
+            consent=True,
+        )
+        self.assertEqual(attested.status_code, 200, attested.text)
+        contacts = {
+            item["email"]: item
+            for item in self.client.get("/v1/contacts", headers=headers).json()["contacts"]
+        }
+        self.assertTrue(contacts["ada@consent.test"]["marketing_consent"])
+        actions = self.client.get("/dashboard", headers=headers).json()["activity"]
+        titles = {item["title"] for item in actions}
+        self.assertIn("Consentement attesté", titles)
+
+        with_col = self._upload(
+            headers,
+            "colonne.csv",
+            "email,nom,consentement\nbob@consent.test,Bob,non\n",
+            consent=False,
+        )
+        self.assertEqual(with_col.status_code, 200, with_col.text)
+        contacts = {
+            item["email"]: item
+            for item in self.client.get("/v1/contacts", headers=headers).json()["contacts"]
+        }
+        self.assertFalse(contacts["bob@consent.test"]["marketing_consent"])
 
     def test_import_without_token_returns_401(self) -> None:
         self.assertEqual(self.client.get("/imports").status_code, 401)

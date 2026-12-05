@@ -60,6 +60,16 @@ class GuardTests(unittest.TestCase):
         invalid_card = check("Carte 4242 4242 4242 4243.")
         self.assertFalse(any(item.code == "pii.card" for item in invalid_card.findings))
 
+    def test_short_link_is_review_not_block(self) -> None:
+        result = check("Le guide est ici : https://bit.ly/guide-clients")
+        self.assertTrue(result.ok)
+        self.assertEqual(result.decision, "review")
+        self.assertTrue(any(item.code == "compliance.short_link" for item in result.findings))
+        plain = check("Évitez les liens du type bit.ly/offre dans le message.")
+        self.assertEqual(plain.decision, "review")
+        clean = check("Le guide est sur https://trustcampaign.example/guide")
+        self.assertEqual(clean.decision, "allow")
+
     def test_clean_text_is_allowed(self) -> None:
         result = check("Proposer un guide pratique, ton pédagogique, sans promesse chiffrée.")
         self.assertTrue(result.ok)
